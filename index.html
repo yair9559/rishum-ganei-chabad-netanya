@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רישום לגנים תשפ״ח | גני חב״ד נתניה</title>
+<style>
+:root{--pink:#B85A9E;--turq:#2BC2D6;--green:#6BBF47;--purple:#5B2D90;--soft:#DCEEF7;--bg:#FAF9FC;--ink:#2b2333;--err:#b00020}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#fff;border-bottom:4px solid var(--turq);padding:14px 16px;text-align:center}
+.logos{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap}
+.logos img.main{height:92px;max-width:72vw;object-fit:contain}.logos img.sec{height:54px;max-width:40vw;object-fit:contain}
+h1{color:var(--purple);margin:8px 0 2px;font-size:28px}.sub{color:#555;margin:0}
+.bsd{text-align:right;font-weight:bold;color:var(--purple)}
+main{max-width:860px;margin:18px auto 40px;padding:0 14px}
+.card{background:#fff;border:1px solid #e5dcef;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(91,45,144,.06)}
+h2{color:var(--purple);margin:0 0 12px;font-size:21px;border-bottom:3px solid var(--soft);padding-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:24px}}
+label{display:block;font-weight:bold;margin-bottom:4px}.req{color:var(--pink)}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #cbb8dd;border-radius:10px;font-size:17px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--soft);border-color:var(--turq)}
+.hint{font-size:14px;color:#666}.err{color:var(--err);font-size:15px;min-height:1em;font-weight:bold}
+button{border:0;border-radius:12px;padding:13px 20px;font-size:17px;font-weight:bold;cursor:pointer}
+.btn-next{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;flex:1}
+.btn-back{background:#fff;color:var(--purple);border:2px solid var(--purple)}
+.btn-send{background:var(--green);color:#fff;width:100%;font-size:20px;padding:16px}
+button:disabled{opacity:.55}
+.navrow{display:flex;gap:10px;margin-top:16px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.steps span{padding:6px 10px;border-radius:999px;background:#fff;border:2px solid var(--soft);font-size:14px;font-weight:bold;color:#666}
+.steps span.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.steps span.done{background:var(--soft);color:var(--purple)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:normal}
+.check input{width:auto;margin-top:5px;transform:scale(1.3)}
+.radio-row{display:flex;gap:14px;flex-wrap:wrap}
+.radio-row label{font-weight:normal;display:flex;gap:6px;align-items:center}
+.radio-row input{width:auto;transform:scale(1.3)}
+.hidden{display:none!important}
+#msg{white-space:pre-wrap;border-radius:12px;padding:14px;display:none;margin-top:14px}
+#msg.ok{display:block;background:#e9f7e2;border:1.5px solid var(--green)}
+#msg.bad{display:block;background:#fdecec;border:1.5px solid var(--err)}
+table.pay{width:100%;border-collapse:collapse;font-size:16px}
+table.pay td{border:1px solid #ddd;padding:9px}
+table.pay td:last-child{text-align:left;font-weight:bold;white-space:nowrap}
+table.pay tr.total td{background:#f6f1fb;font-size:18px}
+canvas#sig{border:2px dashed #cbb8dd;border-radius:12px;width:100%;height:180px;touch-action:none;background:#fff}
+.placeholder{background:#fff7d6;border:2px dashed #e6c200;border-radius:12px;padding:12px;margin:10px 0}
+footer{text-align:center;color:#666;padding:20px;font-size:14px}
+.full-badge{color:var(--err);font-weight:bold}
+.intro h2{font-size:23px}.intro h3{color:var(--purple);margin:18px 0 6px}
+.intro ul,.intro ol{margin:6px 0;padding-inline-start:22px}.intro li{margin:4px 0}
+.alert{background:#fff7d6;border:2px solid #e6c200;border-radius:12px;padding:12px;margin:12px 0;font-weight:bold}
+.btn-start{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;width:100%;font-size:22px;padding:16px;margin-top:16px}
+.age-box{background:var(--soft);border-radius:10px;padding:12px;font-weight:bold;color:var(--purple)}
+.thanks{text-align:center}.thanks h2{border:0;font-size:26px}
+.thanks .pay-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:15px 26px;border-radius:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bsd">בס"ד</div>
+  <div class="logos">
+    <img class="main" src="logo-main.jpeg" alt="גני חב״ד נתניה">
+    <img class="sec" src="logo-secondary.jpg" alt="">
+  </div>
+  <h1>רישום לגני חב״ד נתניה</h1>
+  <p class="sub">שנת הלימודים תשפ״ח</p>
+</header>
+<main>
+
+  <!-- דף הקדמה -->
+  <section class="card intro" id="intro">
+    <h2>מידעון וטופס רישום לגני חב״ד נתניה</h2>
+    <p><strong>שנת הלימודים תשפ״ח · 2027–2028</strong></p>
+    <div class="alert">לתשומת לבכם! גם אם ילדכם מבקר השנה בגן או במעון חב״ד נתניה, עליכם לרשום אותו מחדש לשנת הלימודים הבאה, תשפ״ח.</div>
+
+    <h3>מועדי הרישום הרשמיים</h3>
+    <p>הרישום לגני הילדים לשנת הלימודים תשפ״ח באתר עיריית נתניה יתקיים מיום ראשון, ב׳ בשבט תשפ״ז (10.01.2027), ועד יום שבת, כ״ב בשבט תשפ״ז (30.01.2027).</p>
+    <p><strong>שימו לב: יש להירשם באתר זה ובאתר עיריית נתניה, בשני האתרים במקביל.</strong><br><a href="https://www.netanya.muni.il/" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
+
+    <h3>גילאי הזכאים לרישום בהתאם לחוק חינוך חובה</h3>
+    <ul>
+      <li><strong>גיל 5</strong> — נולדו בין כ״ח בטבת תשפ״ב (01.01.2022) לבין ז׳ בטבת תשפ״ג (31.12.2022).</li>
+      <li><strong>גיל 4</strong> — נולדו בין ח׳ בטבת תשפ״ג (01.01.2023) לבין י״ט בטבת תשפ״ד (31.12.2023).</li>
+      <li><strong>גיל 3</strong> — נולדו בין כ׳ בטבת תשפ״ד (01.01.2024) לבין ל׳ בכסלו תשפ״ה (31.12.2024).</li>
+    </ul>
+
+    <h3>הרשמה לצהרון</h3>
+    <p>הורים המעוניינים במסגרת הצהרון יירשמו דרך אתר זה בעת הרישום לגן, יחתמו על תקנון הצהרון וישלמו מקדמה בסך 250 ₪.</p>
+    <p>סבסוד הצהרון יינתן, נכון לשנת הלימודים תשפ״ז, על ידי המדינה לאמהות עובדות.</p>
+
+    <h3>מסמכי חובה בעת הרישום</h3>
+    <ol>
+      <li>תעודת זהות של האב או האם, כולל ספח שבו רשומים כל הילדים, עם כתובת מגורים מעודכנת ומצב משפחתי מעודכן. יש לסרוק את הספח כשהוא פתוח כולו וקריא.</li>
+      <li>נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום באתר זה, כדי שתוכלו להעלותו לאתר העירייה (מסמך חובה ברישום בעירייה).</li>
+    </ol>
+
+
+    <h3>לתשומת לבכם</h3>
+    <ul>
+      <li>בתום תהליך הרישום תקבלו אישור רישום לכתובת המייל שהוזנה בעת ההרשמה.</li>
+      <li>בחירת הגנים היא בגדר בקשה בלבד, ואינה על בסיס העיקרון של כל הקודם זוכה.</li>
+      <li>ההרשמה מתבצעת על בסיס מקום פנוי. אם הגן שבחרתם מלא, תוכלו להירשם לאותו גן לרשימת המתנה וגם לבחור גן נוסף כאופציה שנייה.</li>
+      <li>ייתכנו שינויים בהרכבי צוותי החינוך בגנים ובחתך הגילאים, בהתאם לצרכים ולשיקולי ההנהלה.</li>
+      <li>הנהלת הגנים תעשה את מירב המאמצים לשבץ את הילדים לגן המבוקש על ידכם. השיבוץ בפועל לגנים יחל לאחר 01/04/2027, ואנו עושים את מירב המאמצים להיענות לבקשות ההורים.</li>
+    </ul>
+    <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
+    <button type="button" class="btn-start" id="startBtn">לרישום</button>
+  </section>
+
+  <section class="card thanks hidden" id="thanks"></section>
+  <div class="steps hidden" id="stepsBar"></div>
+  <form id="form" class="hidden" novalidate>
+
+  <!-- שלב 1: פרטי הילד -->
+  <section class="card step" data-step="1">
+    <h2>1. פרטי הילד</h2>
+    <div class="grid">
+      <div><label>שם משפחה <span class="req">*</span></label><input name="childLastName" required></div>
+      <div><label>שם פרטי <span class="req">*</span></label><input name="childFirstName" required></div>
+      <div><label>תעודת זהות <span class="req">*</span></label>
+        <input name="childId" inputmode="numeric" maxlength="9" required>
+        <div class="hint">9 ספרות, כולל ספרת ביקורת. כל ילד נרשם פעם אחת בלבד.</div>
+        <div class="err" id="childIdErr"></div></div>
+      <div><label>מין <span class="req">*</span></label>
+        <div class="radio-row">
+          <label><input type="radio" name="childGender" value="בן"> בן</label>
+          <label><input type="radio" name="childGender" value="בת"> בת</label>
+        </div></div>
+      <div><label>תאריך לידה לועזי <span class="req">*</span></label>
+        <input type="date" name="childBirthDate" min="2021-01-01" max="2024-12-31" required>
+        <div class="hint">שנות לידה 2021 עד 2024 בלבד.</div><div class="hint" id="hebrewDateHint"></div></div>
+      <div><label>ארץ לידה <span class="req">*</span></label><input name="childBirthCountry" required></div>
+      <div id="aliyahBox" class="hidden"><label>תאריך עלייה</label><input type="date" name="childAliyahDate"></div>
+    </div>
+  </section>
+
+  <!-- שלב 2: בחירת גן -->
+  <section class="card step hidden" data-step="2">
+    <h2>2. בחירת גן</h2>
+    <div class="grid">
+      <div><label>שנת לימודים</label><input value="תשפ״ח" disabled></div>
+      <div><label>גיל הילד לשנת תשפ״ח</label>
+        <input type="hidden" name="childAge">
+        <div class="age-box" id="computedAge">יחושב לפי תאריך הלידה</div></div>
+      <div style="grid-column:1/-1"><label>הגן המבוקש <span class="req">*</span></label>
+        <select name="gardenSymbol" id="gardenSelect" required></select>
+        <div class="hint">מוצגים רק גנים שמתאימים לגיל ולמין הילד.</div></div>
+    </div>
+    <div id="fullBox" class="hidden">
+      <p class="full-badge">הגן המבוקש מלא.</p>
+      <label class="check"><input type="checkbox" name="waitlist"> להישאר ברשימת המתנה לגן זה</label>
+      <div style="margin-top:10px"><label>אופציה שנייה</label>
+        <select name="secondSymbol" id="secondSelect"></select></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label>הגן בו למד בשנה קודמת</label><input name="prevGarden"></div>
+      <div><label>אחים בגן</label><input name="siblings" placeholder="שמות האחים, אם יש"></div>
+      <div><label>צהרון <span class="req">*</span></label>
+        <div class="radio-row">
+          <label><input type="radio" name="afterSchool" value="כן"> כן</label>
+          <label><input type="radio" name="afterSchool" value="לא"> לא</label>
+        </div></div>
+      <div><label>הערות</label><textarea name="choiceNotes" rows="2"></textarea></div>
+    </div>
+  </section>
+
+  <!-- שלב 3: פרטי הורים -->
+  <section class="card step hidden" data-step="3">
+    <h2>3. פרטי הורים</h2>
+    <div><label>משמורת הילד <span class="req">*</span></label>
+      <select name="custody" required>
+        <option value="">בחרו</option>
+        <option>שני ההורים</option><option>אם</option><option>אב</option>
+      </select></div>
+    <h3 style="color:var(--purple)">פרטי האם</h3>
+    <div class="grid" id="motherFields"></div>
+    <h3 style="color:var(--purple)">פרטי האב</h3>
+    <label class="check"><input type="checkbox" id="fatherSameAddress"> כתובת האב זהה לכתובת האם</label>
+    <div class="grid" id="fatherFields" style="margin-top:10px"></div>
+  </section>
+
+  <!-- שלב 4: בריאות -->
+  <section class="card step hidden" data-step="4">
+    <h2>4. בריאות</h2>
+    <div class="grid">
+      <div><label>קופת חולים</label>
+        <select name="hmo"><option value="">בחרו</option>
+          <option>כללית</option><option>מכבי</option><option>מאוחדת</option><option>לאומית</option>
+        </select></div>
+      <div><label>רגישויות / אלרגיות <span class="req">*</span></label>
+        <div class="radio-row">
+          <label><input type="radio" name="sensitivities" value="אין"> אין</label>
+          <label><input type="radio" name="sensitivities" value="יש"> יש</label>
+        </div></div>
+      <div id="sensDetailBox" class="hidden" style="grid-column:1/-1">
+        <label>פירוט הרגישויות <span class="req">*</span></label>
+        <textarea name="sensDetail" rows="2"></textarea></div>
+      <div><label>בעיות בריאות / התפתחות, ככל שידוע <span class="req">*</span></label>
+        <div class="radio-row">
+          <label><input type="radio" name="healthIssues" value="אין"> אין</label>
+          <label><input type="radio" name="healthIssues" value="יש"> יש</label>
+        </div></div>
+      <div id="healthDetailBox" class="hidden">
+        <label>פירוט</label><textarea name="healthDetail" rows="2"></textarea></div>
+    </div>
+  </section>
+
+  <!-- שלב 5: מסמכים -->
+  <section class="card step hidden" data-step="5">
+    <h2>5. מסמכים</h2>
+    <label>צילום תעודת זהות + ספח <span class="req">*</span></label>
+    <input type="file" id="idFile" accept="image/*,.pdf">
+    <div class="hint">אפשר לצלם מהטלפון. קובץ אחד, עד 8MB.</div>
+    <div class="err" id="fileErr"></div>
+  </section>
+
+  <!-- שלב 6: הצהרה וחתימה -->
+  <section class="card step hidden" data-step="6">
+    <h2>6. הצהרה וחתימה</h2>
+    <div class="placeholder" id="taknonPlaceholder">
+      <strong>תקנונים</strong>
+      <label class="check" style="margin-top:8px"><input type="checkbox" name="taknonGarden" required>
+        <span>קראתי ואישרתי את <a href="https://drive.google.com/file/d/1ajksKfVpiF6buc6Nd1nXLVYrMizAYQMM/view" target="_blank" rel="noopener">תקנון הגן</a>. <span class="req">*</span></span></label>
+      <label class="check hidden" id="taknonTzaharon" style="margin-top:8px"><input type="checkbox" name="taknonAfter">
+        <span>קראתי ואישרתי את <a href="https://drive.google.com/file/d/165RwHQ01n_UDwUuFrsXvEnmnFiOG1jtQ/view" target="_blank" rel="noopener">תקנון הצהרון</a>. <span class="req">*</span></span></label>
+    </div>
+    <label class="check"><input type="checkbox" name="declaration" required>
+      אני מצהיר/ה שכל הפרטים שמילאתי נכונים ומלאים. <span class="req">*</span></label>
+    <div class="grid" style="margin-top:12px">
+      <div><label>שם החותם <span class="req">*</span></label><input name="signerName" required></div>
+      <div><label>תעודת זהות החותם <span class="req">*</span></label>
+        <input name="signerId" inputmode="numeric" maxlength="9" required>
+        <div class="err" id="signerIdErr"></div></div>
+    </div>
+    <label style="margin-top:12px">חתימה (באצבע) <span class="req">*</span></label>
+    <canvas id="sig" width="800" height="360"></canvas>
+    <button type="button" class="btn-back" id="clearSig" style="margin-top:8px">ניקוי חתימה</button>
+    <div class="err" id="sigErr"></div>
+  </section>
+
+  <!-- שלב 7: סיכום תשלום -->
+  <section class="card step hidden" data-step="7">
+    <h2>7. סיכום תשלום</h2>
+    <div id="paySummary"></div>
+    <p class="hint">הרישום הוא בקשה, ואינו שיבוץ סופי לגן. אישור קליטה יישלח למייל.</p>
+    <button type="submit" class="btn-send" id="sendBtn">שליחת רישום</button>
+  </section>
+
+  <div class="err" id="stepErr"></div>
+  <div class="navrow">
+    <button type="button" class="btn-back hidden" id="backBtn">חזרה</button>
+    <button type="button" class="btn-next" id="nextBtn">המשך</button>
+  </div>
+  <div id="msg"></div>
+  </form>
+</main>
+<footer>גני חב״ד נתניה • אגודות מוסדות חב״ד נתניה (ע״ר)</footer>
+
+<script>
+// כתובת ה-Web App של Apps Script — תתמלא אחרי פרסום הפרויקט החדש
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-ZR3mo6gwS_STS_IrY_vHgkLm_OgOpOltoO0sA5UJE0TRt7Mff_HCrpUQ1yPvMkWZpw/exec";
+
+const GARDENS = [
+  {name:"מנחם",        symbol:"776831", teacher:"נחמה רודא", address:"אנקווה 12",    gender:"בנים",  ages:[3]},
+  {name:"אהבת ישראל",  symbol:"814087", teacher:"יעל חיים", address:"דניאל 40",     gender:"בנים",  ages:[4,5]},
+  {name:"הבעל שם טוב", symbol:"793471", teacher:"גובני חנה", address:"אנקווה 12",    gender:"בנים",  ages:[3,4]},
+  {name:"הריי״צ",      symbol:"814095", teacher:"חיה סממה", address:"דניאל 40",     gender:"בנים",  ages:[5]},
+  {name:"חנה",         symbol:"776849", teacher:"בורוכוב רחל", address:"שמורק 26",     gender:"בנות",  ages:[5]},
+  {name:"אית״ן חב״ד",  symbol:"777151", teacher:"גולדי לויוב", address:"גולדה מאיר 24",gender:"בנות",  ages:[4,5]},
+  {name:"הר' דרייפוס", symbol:"443333", teacher:"יוכבד זלמנוביץ", mukshar:true, address:"גרונר 9א",     gender:"מעורב", ages:[3,4]},
+  {name:"השמחה",       symbol:"757765", teacher:"איידי שטמר", mukshar:true, address:"נורדאו 16",    gender:"בנות",  ages:[3,4]},
+  {name:"נרות להאיר",  symbol:"776815", teacher:"חוי כץ", address:"גורדון 42",    gender:"בנים",  ages:[5]},
+  {name:"המעיינות",    symbol:"377663", teacher:"רחל לאה טורונטו", mukshar:true, address:"מסריק 13",     gender:"בנות",  ages:[4,5]},
+  {name:"הגאולה",      symbol:"377671", teacher:"רבקי לוי", mukshar:true, address:"מסריק 13",     gender:"בנות",  ages:[3,4]},
+  {name:"האורות",      symbol:"472175", teacher:"קריינדי מאשינסקי", mukshar:true, address:"רבי עקיבא 58", gender:"בנים",  ages:[3,4]},
+  {name:"לוי יצחק",    symbol:"716977", teacher:"מכאלה סעדון", mukshar:true, address:"בר אילן 56",   gender:"מעורב", ages:[3,4]},
+  {name:"ואהבת",       symbol:"814079", teacher:"מושקי קאליש", address:"אריק לביא 44", gender:"מעורב", ages:[3,4]}
+];
+// תשלומים
+const PAY = {advance:200, afterAdvance:250, fee:2, melamedMonthly:120, cultureMonthly:100, afterMonthly:1085, months:10};
+const CITY_URL = "https://www.netanya.muni.il/"; // אתר עיריית נתניה (כתובת רישום מדויקת תעודכן כשתיימסר)
+
+const $ = s => document.querySelector(s);
+const form = $("#form");
+let step = 1;
+const STEP_NAMES = ["פרטי הילד","בחירת גן","פרטי הורים","בריאות","מסמכים","הצהרה וחתימה","סיכום תשלום"];
+let fullGardens = new Set();
+
+// שדות הורה (אם/אב)
+function parentFields(prefix){
+  return `
+  <div><label>שם משפחה <span class="req">*</span></label><input name="${prefix}LastName" required></div>
+  <div><label>שם פרטי <span class="req">*</span></label><input name="${prefix}FirstName" required></div>
+  <div><label>תעודת זהות <span class="req">*</span></label><input name="${prefix}Id" inputmode="numeric" maxlength="9" required></div>
+  <div><label>כתובת <span class="req">*</span></label><input name="${prefix}Address" required placeholder="רחוב ומספר בית"></div>
+  <div><label>עיר <span class="req">*</span></label><input name="${prefix}City" required placeholder="נתניה"></div>
+  <div class="hidden" id="${prefix}CityApprovalBox" style="grid-column:1/-1">
+    <label class="check"><input type="checkbox" name="${prefix}CityApproval">
+    <span>אני מאשר/ת שידוע לי שאהיה חייב/ת לקבל אישור מהעירייה לרישום, מאחר שאיננו תושבי נתניה. <span class="req">*</span></span></label></div>
+  <div><label>טלפון נייד <span class="req">*</span></label><input name="${prefix}Mobile" inputmode="tel" required></div>
+  <div><label>דוא״ל <span class="req">*</span></label><input name="${prefix}Email" type="email" required></div>
+  <div><label>עיסוק</label><input name="${prefix}Occupation"></div>`;
+}
+$("#motherFields").innerHTML = parentFields("mother");
+$("#fatherFields").innerHTML = parentFields("father");
+
+// אימות ת"ז ישראלית (ספרת ביקורת)
+function validIsraeliId(id){
+  id = String(id||"").replace(/\D/g,"");
+  if(id.length > 9 || !id) return false;
+  id = id.padStart(9,"0");
+  let sum = 0;
+  for(let i=0;i<9;i++){
+    let n = Number(id[i]) * (i%2===0 ? 1 : 2);
+    if(n > 9) n -= 9;
+    sum += n;
+  }
+  return sum % 10 === 0;
+}
+function hebrewDate(iso){
+  if(!iso) return "";
+  try{
+    return new Intl.DateTimeFormat("he-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"})
+      .format(new Date(iso + "T12:00:00"));
+  }catch(e){ return ""; }
+}
+function val(name){ const el = form.elements[name]; return el ? el.value.trim() : ""; }
+function radioVal(name){
+  const el = form.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "";
+}
+function computedAge(){
+  const bd = val("childBirthDate");
+  if(!bd) return "";
+  const y = Number(bd.slice(0,4));
+  return {2021:"חובה",2022:"5",2023:"4",2024:"3"}[y] || "";
+}
+function updateComputedAge(){
+  const a = computedAge();
+  form.elements.childAge.value = a;
+  $("#computedAge").textContent = a
+    ? "הגיל המחושב: " + (a === "חובה" ? "חובה" : a)
+    : "יחושב לפי תאריך הלידה";
+  return a;
+}
+function ageNum(){
+  const a = computedAge();
+  return a === "חובה" ? 5 : Number(a);
+}
+function updateAliyah(){
+  const c = val("childBirthCountry").trim();
+  const abroad = !!c && c !== "ישראל";
+  $("#aliyahBox").classList.toggle("hidden", !abroad);
+  if(!abroad) form.elements.childAliyahDate.value = "";
+}
+function updateTaknon(){
+  $("#taknonTzaharon").classList.toggle("hidden", radioVal("afterSchool") !== "כן");
+}
+function updateCityApprovals(){
+  for(const p of ["mother","father"]){
+    const city = val(p+"City").trim();
+    const outside = !!city && city !== "נתניה";
+    $("#"+p+"CityApprovalBox").classList.toggle("hidden", !outside);
+    if(!outside) form.elements[p+"CityApproval"].checked = false;
+  }
+}
+function suitableGardens(){
+  const gender = radioVal("childGender"), age = ageNum();
+  if(!gender || !age) return [];
+  const want = gender === "בן" ? "בנים" : "בנות";
+  return GARDENS.filter(g => g.ages.includes(age) && (g.gender === want || g.gender === "מעורב"));
+}
+function gardenLabel(g){
+  return `${g.name} (סמל ${g.symbol}, גננת תשפ״ז: ${g.teacher}) — ${g.address}` + (fullGardens.has(g.symbol) ? " — הגן מלא" : "");
+}
+function fillGardenSelects(){
+  const list = suitableGardens();
+  const cur = $("#gardenSelect").value, cur2 = $("#secondSelect").value;
+  $("#gardenSelect").innerHTML = `<option value="">בחרו גן</option>` +
+    list.map(g=>`<option value="${g.symbol}">${gardenLabel(g)}</option>`).join("");
+  if(list.some(g=>g.symbol===cur)) $("#gardenSelect").value = cur;
+  $("#secondSelect").innerHTML = `<option value="">בחרו אופציה שנייה</option>` +
+    list.filter(g=>g.symbol !== $("#gardenSelect").value)
+        .map(g=>`<option value="${g.symbol}">${gardenLabel(g)}</option>`).join("");
+  if(list.some(g=>g.symbol===cur2)) $("#secondSelect").value = cur2;
+  updateFullBox();
+}
+function updateFullBox(){
+  const sym = $("#gardenSelect").value;
+  $("#fullBox").classList.toggle("hidden", !(sym && fullGardens.has(sym)));
+}
+async function loadFullGardens(){
+  if(!SCRIPT_URL) return;
+  try{
+    const r = await fetch(SCRIPT_URL + "?action=gardens");
+    const d = await r.json();
+    if(d && d.ok) fullGardens = new Set(d.full || []);
+  }catch(e){}
+  fillGardenSelects();
+}
+
+// תשלום
+function payment(){
+  const after = radioVal("afterSchool") === "כן";
+  const boy = radioVal("childGender") === "בן";
+  const advanceBase = PAY.advance + (after ? PAY.afterAdvance : 0);
+  const immediate = advanceBase + PAY.fee;
+  const garden = GARDENS.find(g => g.symbol === $("#gardenSelect").value);
+  const annualMelamed = boy ? PAY.melamedMonthly * PAY.months : 0;
+  const annualCulture = garden && garden.mukshar ? PAY.cultureMonthly * PAY.months : 0;
+  const annualGarden = annualMelamed + annualCulture;
+  const annualAfter = after ? PAY.afterMonthly * PAY.months : 0;
+  const annualTotal = annualGarden + annualAfter;
+  return {after, boy, advanceBase, immediate, annualMelamed, annualCulture, annualGarden, annualAfter, annualTotal,
+          afterAdvance: Math.max(0, annualTotal - advanceBase)};
+}
+function renderPayment(){
+  const p = payment();
+  const rows = [
+    ["מקדמה לגן", PAY.advance],
+    ...(p.after ? [["מקדמה לצהרון", PAY.afterAdvance]] : []),
+    ["תוספת גבייה", PAY.fee],
+    ["סך הכול לתשלום מיידי", p.immediate, "total"],
+    ...(p.boy ? [[`מלמד: ${PAY.melamedMonthly} ₪ לחודש × ${PAY.months} חודשים`, p.annualMelamed]] : []),
+    ...(p.annualCulture ? [[`סל תרבות וחוגים: ${PAY.cultureMonthly} ₪ לחודש × ${PAY.months} חודשים`, p.annualCulture]] : []),
+    ...(p.after ? [[`צהרון: ${PAY.afterMonthly.toLocaleString("he-IL")} ₪ לחודש × ${PAY.months} חודשים`, p.annualAfter]] : []),
+    ["סיכום שנתי", p.annualTotal, "total"],
+    ["סיכום שנתי לאחר תשלום המקדמה", p.afterAdvance, "total"]
+  ];
+  $("#paySummary").innerHTML = `<table class="pay">` + rows.map(r =>
+    `<tr class="${r[2]||""}"><td>${r[0]}</td><td>${r[1].toLocaleString("he-IL")} ₪</td></tr>`).join("") + `</table>`;
+  updateTaknon();
+}
+
+// שלבים
+function renderSteps(){
+  $("#stepsBar").innerHTML = STEP_NAMES.map((n,i)=>
+    `<span class="${i+1===step?"on":i+1<step?"done":""}">${i+1}. ${n}</span>`).join("");
+  document.querySelectorAll(".step").forEach(s =>
+    s.classList.toggle("hidden", Number(s.dataset.step) !== step));
+  $("#backBtn").classList.toggle("hidden", step === 1);
+  $("#nextBtn").classList.toggle("hidden", step === 7);
+  if(step === 2){ updateComputedAge(); fillGardenSelects(); }
+  if(step === 6) updateTaknon();
+  if(step === 7) renderPayment();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function stepError(msg){ $("#stepErr").textContent = msg || ""; return !msg; }
+function validateStep(){
+  $("#stepErr").textContent = "";
+  if(step === 1){
+    if(!val("childLastName") || !val("childFirstName")) return stepError("נא למלא שם הילד.");
+    if(!validIsraeliId(val("childId"))){
+      $("#childIdErr").textContent = "מספר תעודת הזהות אינו תקין.";
+      return stepError("נא לתקן את תעודת הזהות של הילד.");
+    }
+    $("#childIdErr").textContent = "";
+    if(!radioVal("childGender")) return stepError("נא לבחור מין.");
+    if(!val("childBirthDate")) return stepError("נא למלא תאריך לידה.");
+    const by = Number(val("childBirthDate").slice(0,4));
+    if(by < 2021 || by > 2024) return stepError("תאריך הלידה חייב להיות בשנים 2021 עד 2024.");
+    if(!val("childBirthCountry")) return stepError("נא למלא ארץ לידה.");
+  }
+  if(step === 2){
+    if(!updateComputedAge()) return stepError("לא ניתן לחשב את גיל הילד מתאריך הלידה.");
+    if(!$("#gardenSelect").value) return stepError("נא לבחור גן.");
+    if(!radioVal("afterSchool")) return stepError("נא לציין אם נרשמים לצהרון.");
+  }
+  if(step === 3){
+    if(!val("custody")) return stepError("נא לבחור משמורת.");
+    for(const p of ["mother","father"]){
+      const who = p === "mother" ? "האם" : "האב";
+      for(const f of ["LastName","FirstName","Address","City","Mobile","Email"])
+        if(!val(p+f)) return stepError("נא למלא את כל פרטי " + who + " המסומנים בכוכבית.");
+      if(!validIsraeliId(val(p+"Id")))
+        return stepError("תעודת הזהות של " + who + " אינה תקינה.");
+      if(val(p+"City").trim() !== "נתניה" && !form.elements[p+"CityApproval"].checked)
+        return stepError("נא לאשר את קבלת אישור העירייה עבור " + who + " (עיר שאינה נתניה).");
+    }
+  }
+  if(step === 4){
+    if(!radioVal("sensitivities")) return stepError("נא לציין רגישויות / אלרגיות.");
+    if(radioVal("sensitivities") === "יש" && !val("sensDetail"))
+      return stepError("נא לפרט את הרגישויות.");
+    if(!radioVal("healthIssues")) return stepError("נא לציין בעיות בריאות / התפתחות, ככל שידוע.");
+  }
+  if(step === 5){
+    const f = $("#idFile").files[0];
+    if(!f) return stepError("נא לצרף צילום תעודת זהות + ספח.");
+    if(f.size > 8*1024*1024) return stepError("הקובץ גדול מדי (עד 8MB).");
+  }
+  if(step === 6){
+    if(!form.elements.taknonGarden.checked) return stepError("נא לאשר את תקנון הגן.");
+    if(radioVal("afterSchool") === "כן" && !form.elements.taknonAfter.checked)
+      return stepError("נא לאשר את תקנון הצהרון.");
+    if(!form.elements.declaration.checked) return stepError("נא לאשר את ההצהרה.");
+    if(!val("signerName")) return stepError("נא למלא שם החותם.");
+    if(!validIsraeliId(val("signerId"))){
+      $("#signerIdErr").textContent = "מספר תעודת הזהות אינו תקין.";
+      return stepError("נא לתקן את תעודת הזהות של החותם.");
+    }
+    $("#signerIdErr").textContent = "";
+    if(!sigDrawn) return stepError("נא לחתום באצבע בתיבה.");
+  }
+  return true;
+}
+$("#nextBtn").onclick = () => { if(validateStep() && step < 7){ step++; renderSteps(); saveDraft(); } };
+$("#backBtn").onclick = () => { if(step > 1){ step--; renderSteps(); } };
+
+// חתימה
+const sig = $("#sig"), sctx = sig.getContext("2d");
+let sigDrawn = false, drawing = false;
+sctx.lineWidth = 3; sctx.lineCap = "round"; sctx.strokeStyle = "#2b2333";
+function sigPos(e){
+  const r = sig.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*sig.width/r.width, y:(e.clientY-r.top)*sig.height/r.height};
+}
+sig.addEventListener("pointerdown", e => {
+  drawing = true; sig.setPointerCapture(e.pointerId);
+  const p = sigPos(e); sctx.beginPath(); sctx.moveTo(p.x,p.y);
+});
+sig.addEventListener("pointermove", e => {
+  if(!drawing) return;
+  const p = sigPos(e); sctx.lineTo(p.x,p.y); sctx.stroke(); sigDrawn = true;
+});
+sig.addEventListener("pointerup", () => { drawing = false; saveDraft(); });
+$("#clearSig").onclick = () => { sctx.clearRect(0,0,sig.width,sig.height); sigDrawn = false; saveDraft(); };
+
+// אירועים
+form.addEventListener("change", e => {
+  if(["childGender","childBirthDate"].includes(e.target.name)){ updateComputedAge(); fillGardenSelects(); }
+  if(e.target.name === "afterSchool") updateTaknon();
+  if(e.target.name === "childBirthCountry") updateAliyah();
+  if(e.target.id === "gardenSelect"){ fillGardenSelects(); }
+  if(e.target.name === "sensitivities")
+    updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
+    $("#sensDetailBox").classList.toggle("hidden", radioVal("sensitivities") !== "יש");
+  if(e.target.name === "healthIssues")
+    $("#healthDetailBox").classList.toggle("hidden", radioVal("healthIssues") !== "יש");
+  if(e.target.id === "fatherSameAddress" && e.target.checked){
+    form.elements.fatherAddress.value = val("motherAddress");
+    form.elements.fatherCity.value = val("motherCity");
+    updateCityApprovals();
+  }
+  saveDraft();
+});
+form.addEventListener("input", e => {
+  if(e.target.name === "childBirthDate"){
+    $("#hebrewDateHint").textContent = val("childBirthDate")
+      ? "תאריך עברי: " + hebrewDate(val("childBirthDate")) : "";
+    updateComputedAge();
+  }
+  if(e.target.name === "childBirthCountry") updateAliyah();
+  if(e.target.name === "motherCity" || e.target.name === "fatherCity") updateCityApprovals();
+  saveDraft();
+});
+
+// שמירת טיוטה אוטומטית
+const DRAFT_KEY = "rishum-tashpach-draft";
+function saveDraft(){
+  const data = {};
+  new FormData(form).forEach((v,k)=>{ if(typeof v === "string") data[k] = v; });
+  data._step = step;
+  data._sig = sigDrawn ? sig.toDataURL("image/png") : "";
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); }catch(e){}
+}
+function loadDraft(){
+  try{
+    const data = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if(!data) return;
+    Object.entries(data).forEach(([k,v])=>{
+      if(k.startsWith("_")) return;
+      const els = form.querySelectorAll(`[name="${k}"]`);
+      els.forEach(el=>{
+        if(el.type === "radio" || el.type === "checkbox") el.checked = (el.value === v || v === "on");
+        else el.value = v;
+      });
+    });
+    if(data._sig){
+      const img = new Image();
+      img.onload = () => { sctx.drawImage(img,0,0); sigDrawn = true; };
+      img.src = data._sig;
+    }
+    step = Math.min(7, Math.max(1, data._step || 1));
+    $("#hebrewDateHint").textContent = val("childBirthDate")
+      ? "תאריך עברי: " + hebrewDate(val("childBirthDate")) : "";
+    updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
+    $("#sensDetailBox").classList.toggle("hidden", radioVal("sensitivities") !== "יש");
+    $("#healthDetailBox").classList.toggle("hidden", radioVal("healthIssues") !== "יש");
+  }catch(e){}
+}
+
+// שליחה
+function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  for(let s=1;s<=6;s++){ const keep = step; step = s; const ok = validateStep(); step = keep;
+    if(!ok){ step = s; renderSteps(); return; } }
+  const msg = $("#msg"); msg.className = ""; msg.textContent = "";
+  if(!SCRIPT_URL){
+    msg.className = "bad";
+    msg.textContent = "האתר עדיין לא מחובר לשרת (חסרה כתובת Apps Script). הטיוטה נשמרה בדפדפן.";
+    return;
+  }
+  const btn = $("#sendBtn"); btn.disabled = true; btn.textContent = "שולח...";
+  try{
+    const f = $("#idFile").files[0];
+    const payload = {
+      type: "register",
+      child: {lastName:val("childLastName"), firstName:val("childFirstName"),
+        idNumber:val("childId").replace(/\D/g,"").padStart(9,"0"),
+        gender:radioVal("childGender"), birthDate:val("childBirthDate"),
+        hebrewBirthDate:hebrewDate(val("childBirthDate")),
+        birthCountry:val("childBirthCountry"), aliyahDate:val("childAliyahDate")},
+      choice: {schoolYear:"תשפ״ח", age:val("childAge"),
+        gardenSymbol:$("#gardenSelect").value,
+        waitlist:!!form.elements.waitlist.checked,
+        secondSymbol:$("#fullBox").classList.contains("hidden") ? "" : $("#secondSelect").value,
+        prevGarden:val("prevGarden"), siblings:val("siblings"),
+        afterSchool:radioVal("afterSchool") === "כן", notes:val("choiceNotes")},
+      custody: val("custody"),
+      mother: parentData("mother"), father: parentData("father"),
+      health: {hmo:val("hmo"), sensitivities:radioVal("sensitivities"),
+        sensDetail:val("sensDetail"), healthIssues:radioVal("healthIssues"),
+        healthDetail:val("healthDetail")},
+      declaration: {taknonGarden:!!form.elements.taknonGarden.checked,
+        taknonAfter:radioVal("afterSchool") === "כן" ? !!form.elements.taknonAfter.checked : false,
+        signerName:val("signerName"),
+        signerId:val("signerId").replace(/\D/g,"").padStart(9,"0"),
+        signature:sig.toDataURL("image/png").split(",")[1]},
+      idFile: {name:f.name, mime:f.type || "application/octet-stream",
+        base64: await fileToBase64(f)},
+      payment: payment()
+    };
+    const r = await fetch(SCRIPT_URL, {method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify(payload)});
+    const d = await r.json();
+    if(!d.ok) throw new Error(d.error || "השליחה נכשלה");
+    localStorage.removeItem(DRAFT_KEY);
+    const p = payment();
+    const g = GARDENS.find(x => x.symbol === $("#gardenSelect").value);
+    const payUrl = p.after
+      ? "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698416"
+      : "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698403";
+    form.classList.add("hidden");
+    $("#stepsBar").classList.add("hidden");
+    const th = $("#thanks");
+    th.innerHTML = `<h2>תודה על הרשמתך לשנה״ל תשפ״ח</h2>
+      <p>הרישום של <strong>${val("childFirstName")} ${val("childLastName")}</strong> נקלט בהצלחה${g ? ` לגן <strong>${g.name}</strong> (סמל ${g.symbol}), ${g.address}` : ""}.</p>
+      <p>אישור רישום נשלח לכתובת המייל שהוזנה. נספח ד׳ יישלח אליכם במייל, כדי שתוכלו להעלותו לאתר העירייה.</p>
+      <p><strong>שימו לב:</strong> יש להשלים גם את הרישום באתר עיריית נתניה:<br>
+      <a href="${CITY_URL}" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
+      <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
+      <p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
+      <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>`;
+    th.classList.remove("hidden");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }catch(err){
+    msg.className = "bad";
+    msg.textContent = "שגיאה: " + err.message;
+    btn.disabled = false; btn.textContent = "שליחת רישום";
+  }
+});
+function parentData(p){
+  return {lastName:val(p+"LastName"), firstName:val(p+"FirstName"),
+    idNumber:val(p+"Id").replace(/\D/g,"").padStart(9,"0"),
+    address:val(p+"Address"), city:val(p+"City"),
+    cityApproval:!!form.elements[p+"CityApproval"].checked,
+    mobile:val(p+"Mobile"),
+    email:val(p+"Email"), occupation:val(p+"Occupation")};
+}
+
+loadDraft();
+updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
+renderSteps();
+loadFullGardens();
+try{
+  if(localStorage.getItem(DRAFT_KEY)) $("#startBtn").textContent = "להמשך הרישום";
+}catch(e){}
+$("#startBtn").onclick = () => {
+  $("#intro").classList.add("hidden");
+  $("#stepsBar").classList.remove("hidden");
+  form.classList.remove("hidden");
+  renderSteps();
+};
+</script>
+</body>
+</html>

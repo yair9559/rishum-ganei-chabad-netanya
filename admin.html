@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ניהול רישום לגנים תשפ״ח | גני חב״ד נתניה</title>
+<style>
+:root{--pink:#B85A9E;--turq:#2BC2D6;--green:#6BBF47;--purple:#5B2D90;--soft:#DCEEF7;--bg:#FAF9FC;--ink:#2b2333;--err:#b00020}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#fff;border-bottom:4px solid var(--turq);padding:14px 16px;text-align:center}
+.logos{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap}
+.logos img.main{height:80px;max-width:72vw;object-fit:contain}.logos img.sec{height:48px;max-width:40vw;object-fit:contain}
+h1{color:var(--purple);margin:8px 0 2px;font-size:26px}
+.bsd{text-align:right;font-weight:bold;color:var(--purple)}
+main{max-width:1100px;margin:18px auto 40px;padding:0 14px}
+.card{background:#fff;border:1px solid #e5dcef;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(91,45,144,.06)}
+h2{color:var(--purple);margin:0 0 12px;font-size:21px;border-bottom:3px solid var(--soft);padding-bottom:6px}
+label{display:block;font-weight:bold;margin-bottom:4px}
+input,select{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;font-size:16px;background:#fff}
+button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:bold;cursor:pointer}
+.b1{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
+.b2{background:var(--green);color:#fff}
+.b3{background:#fff;color:var(--purple);border:2px solid var(--purple)}
+.hidden{display:none!important}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:800px){.tools{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid #e0d4ee;padding:7px;text-align:right;vertical-align:top}
+th{background:#f6f1fb;color:var(--purple)}
+.tablewrap{overflow-x:auto}
+.badge{display:inline-block;background:var(--soft);color:var(--purple);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:bold;margin-inline-start:6px}
+.badge.full{background:#fdecec;color:var(--err)}
+.garden-row{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border:1.5px solid #e5dcef;border-radius:12px;padding:10px 12px;margin:8px 0;background:#faf7fd}
+.switch{position:relative;width:56px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#ccc;border-radius:999px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:.2s}
+.switch input:checked + .slider{background:var(--err)}
+.switch input:checked + .slider:before{transform:translateX(-26px)}
+#status{margin:10px 0;font-weight:bold}
+.err{color:var(--err)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bsd">בס"ד</div>
+  <div class="logos">
+    <img class="main" src="logo-main.jpeg" alt="גני חב״ד נתניה">
+    <img class="sec" src="logo-secondary.jpg" alt="">
+  </div>
+  <h1>ניהול רישום לגנים — תשפ״ח</h1>
+</header>
+<main>
+  <section class="card" id="gate">
+    <h2>כניסת מנהל</h2>
+    <label>סיסמה</label>
+    <input type="password" id="password" autocomplete="current-password">
+    <div id="gateErr" class="err" style="margin:8px 0"></div>
+    <button class="b1" id="enterBtn" style="width:100%">כניסה</button>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <h2>נרשמים</h2>
+      <div class="tools">
+        <div><label>חיפוש לפי שם / ת״ז</label><input id="search" placeholder="הקלידו שם..."></div>
+        <div><label>סינון לפי גן</label><select id="filterGarden"><option value="">כל הגנים</option></select></div>
+        <div><label>סינון לפי גיל</label><select id="filterAge">
+          <option value="">כל הגילאים</option><option>3</option><option>4</option>
+          <option>5</option><option>חובה</option></select></div>
+        <div><label>צהרון</label><select id="filterAfter">
+          <option value="">הכול</option><option value="כן">עם צהרון</option>
+          <option value="לא">בלי צהרון</option></select></div>
+      </div>
+      <button class="b3" id="refreshBtn">רענון</button>
+      <button class="b2" id="csvBtn">ייצוא לאקסל (CSV)</button>
+      <div id="status"></div>
+      <div class="tablewrap"><table id="listTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>סימון ״הגן מלא״</h2>
+      <p>גן שמסומן כמלא יוצג להורים כמלא, ותיפתח להם רשימת המתנה ואופציה שנייה.</p>
+      <div id="gardenToggles"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+// כתובת ה-Web App של Apps Script — תתמלא אחרי פרסום הפרויקט החדש
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-ZR3mo6gwS_STS_IrY_vHgkLm_OgOpOltoO0sA5UJE0TRt7Mff_HCrpUQ1yPvMkWZpw/exec";
+
+const GARDENS = [
+  {name:"מנחם",symbol:"776831"},{name:"אהבת ישראל",symbol:"814087"},
+  {name:"הבעל שם טוב",symbol:"793471"},{name:"הריי״צ",symbol:"814095"},
+  {name:"חנה",symbol:"776849"},{name:"אית״ן חב״ד",symbol:"777151"},
+  {name:"הר' דרייפוס",symbol:"443333"},{name:"השמחה",symbol:"757765"},
+  {name:"נרות להאיר",symbol:"776815"},{name:"המעיינות",symbol:"377663"},
+  {name:"הגאולה",symbol:"377671"},{name:"האורות",symbol:"472175"},
+  {name:"לוי יצחק",symbol:"716977"},{name:"ואהבת",symbol:"814079"}
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let password = "", rows = [], fullGardens = new Set(), autoFull = new Set(), gardenCounts = {};
+
+async function adminPost(action, extra = {}){
+  if(!SCRIPT_URL) throw new Error("האתר עדיין לא מחובר לשרת (חסרה כתובת Apps Script).");
+  const r = await fetch(SCRIPT_URL, {method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify({adminAction:action, password, ...extra})});
+  const d = await r.json();
+  if(!d.ok) throw new Error(d.error || "שגיאה");
+  return d;
+}
+async function loadAll(){
+  $("#status").textContent = "טוען נרשמים...";
+  const d = await adminPost("listRegistrations");
+  rows = d.registrations || [];
+  fullGardens = new Set(d.full || []);
+  autoFull = new Set(d.autoFull || []);
+  gardenCounts = d.counts || {};
+  renderList(); renderToggles();
+}
+function filtered(){
+  const q = $("#search").value.trim(), g = $("#filterGarden").value,
+        a = $("#filterAge").value, af = $("#filterAfter").value;
+  return rows.filter(r =>
+    (!q || (r.child.lastName + " " + r.child.firstName).includes(q) ||
+           r.child.idNumber.includes(q)) &&
+    (!g || r.choice.gardenSymbol === g) &&
+    (!a || String(r.choice.age) === a) &&
+    (!af || (r.choice.afterSchool ? "כן" : "לא") === af));
+}
+function gardenName(sym){
+  const g = GARDENS.find(x => x.symbol === sym);
+  return g ? g.name : sym;
+}
+function renderList(){
+  const list = filtered();
+  $("#status").textContent = `נמצאו ${list.length} נרשמים (מתוך ${rows.length}).`;
+  $("#listTable").innerHTML =
+    `<tr><th>ילד</th><th>ת״ז</th><th>מין</th><th>גיל</th><th>גן</th>
+     <th>אופציה שנייה</th><th>צהרון</th><th>אם</th><th>אב</th>
+     <th>מקדמה</th><th>נרשם</th></tr>` +
+    list.map(r => `<tr>
+      <td>${esc(r.child.lastName)} ${esc(r.child.firstName)}</td>
+      <td>${esc(r.child.idNumber)}</td><td>${esc(r.child.gender)}</td>
+      <td>${esc(r.choice.age)}</td>
+      <td>${esc(gardenName(r.choice.gardenSymbol))} (${esc(r.choice.gardenSymbol)})
+        ${r.choice.waitlist ? '<span class="badge">רשימת המתנה</span>' : ""}</td>
+      <td>${r.choice.secondSymbol ? esc(gardenName(r.choice.secondSymbol)) +
+        " (" + esc(r.choice.secondSymbol) + ")" : ""}</td>
+      <td>${r.choice.afterSchool ? "כן" : "לא"}</td>
+      <td>${esc(r.mother.lastName)} ${esc(r.mother.firstName)}<br>${esc(r.mother.mobile)}</td>
+      <td>${esc(r.father.lastName)} ${esc(r.father.firstName)}<br>${esc(r.father.mobile)}</td>
+      <td>${Number(r.payment.immediate).toLocaleString("he-IL")} ₪</td>
+      <td>${esc(String(r.submittedAt || "").slice(0,10))}</td></tr>`).join("");
+}
+function renderToggles(){
+  $("#gardenToggles").innerHTML = GARDENS.map(g => `
+    <div class="garden-row">
+      <span><strong>${esc(g.name)}</strong> (סמל ${g.symbol})
+        ${fullGardens.has(g.symbol) ? '<span class="badge full">הגן מלא (ידני)</span>' : ""}
+        ${autoFull.has(g.symbol) ? '<span class="badge full">מלא לפי מספר נרשמים</span>' : ""}
+        <span class="badge">נרשמים: ${gardenCounts[g.symbol] || 0}</span></span>
+      <label class="switch" aria-label="סימון הגן ${esc(g.name)} כמלא">
+        <input type="checkbox" data-full="${g.symbol}" ${fullGardens.has(g.symbol) ? "checked" : ""}>
+        <span class="slider"></span>
+      </label>
+    </div>`).join("");
+  document.querySelectorAll("[data-full]").forEach(cb => {
+    cb.onchange = async () => {
+      cb.disabled = true;
+      try{
+        const d = await adminPost("setGardenFull",
+          {symbol: cb.dataset.full, full: cb.checked});
+        fullGardens = new Set(d.full || []);
+        autoFull = new Set(d.autoFull || []);
+        gardenCounts = d.counts || {};
+        renderToggles();
+      }catch(err){ alert("שגיאה: " + err.message); cb.checked = !cb.checked; }
+      cb.disabled = false;
+    };
+  });
+}
+// ייצוא CSV לאקסל — בצד של יאיר רק סמל גן, בלי שם
+function exportCsv(){
+  const head = ["שם משפחה","שם פרטי","ת״ז","מין","תאריך לידה לועזי","תאריך לידה עברי",
+    "סמל גן","אופציה שנייה (סמל)","רשימת המתנה","צהרון",
+    "אם - שם משפחה","אם - שם פרטי","אם - ת״ז","אם - כתובת","אם - עיר","אם - נייד","אם - מייל",
+    "אב - שם משפחה","אב - שם פרטי","אב - ת״ז","אב - כתובת","אב - עיר","אב - נייד","אב - מייל",
+    "קופת חולים","רגישויות","פירוט רגישויות","בעיות בריאות","פירוט בריאות",
+    "סיכום מקדמה","סל תרבות וחוגים שנתי","תשלום שנתי לגן","תשלום שנתי לצהרון","סיכום אחרי מקדמה"];
+  const lines = [head.join(",")];
+  filtered().forEach(r => {
+    const p = r.payment;
+    const cells = [r.child.lastName, r.child.firstName, r.child.idNumber, r.child.gender,
+      r.child.birthDate, r.child.hebrewBirthDate, r.choice.gardenSymbol,
+      r.choice.secondSymbol || "", r.choice.waitlist ? "כן" : "",
+      r.choice.afterSchool ? "כן" : "לא",
+      r.mother.lastName, r.mother.firstName, r.mother.idNumber, r.mother.address, r.mother.city || "",
+      r.mother.mobile, r.mother.email,
+      r.father.lastName, r.father.firstName, r.father.idNumber, r.father.address, r.father.city || "",
+      r.father.mobile, r.father.email,
+      r.health.hmo, r.health.sensitivities, r.health.sensDetail,
+      r.health.healthIssues, r.health.healthDetail,
+      p.immediate, p.annualCulture || 0, p.annualGarden, p.annualAfter, p.afterAdvance];
+    lines.push(cells.map(c => `"${String(c ?? "").replace(/"/g,'""')}"`).join(","));
+  });
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")],
+    {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "נרשמים-תשפח.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("#filterGarden").innerHTML = `<option value="">כל הגנים</option>` +
+  GARDENS.map(g => `<option value="${g.symbol}">${esc(g.name)} (${g.symbol})</option>`).join("");
+["search","filterGarden","filterAge","filterAfter"].forEach(id =>
+  $("#"+id).addEventListener("input", renderList));
+$("#refreshBtn").onclick = () => loadAll().catch(e => $("#status").textContent = "שגיאה: " + e.message);
+$("#csvBtn").onclick = exportCsv;
+$("#enterBtn").onclick = async () => {
+  password = $("#password").value;
+  $("#gateErr").textContent = "";
+  try{
+    await loadAll();
+    $("#gate").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+  }catch(err){ $("#gateErr").textContent = err.message; }
+};
+$("#password").addEventListener("keydown", e => { if(e.key === "Enter") $("#enterBtn").click(); });
+</script>
+</body>
+</html>
