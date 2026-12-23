@@ -1,0 +1,27 @@
+name: Unzip site
+on:
+  push:
+    paths:
+      - 'rishum-site.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site files to repository root
+        run: |
+          if [ ! -f rishum-site.zip ]; then echo 'zip not found'; exit 0; fi
+          mkdir -p /tmp/site
+          unzip -o rishum-site.zip -d /tmp/site
+          src=$(dirname "$(find /tmp/site -name index.html | head -n 1)")
+          echo "source dir: $src"
+          cp -r "$src"/. .
+          rm -f rishum-site.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Extract site files from zip' || exit 0
+          git push
