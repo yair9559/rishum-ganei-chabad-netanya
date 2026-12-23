@@ -76,7 +76,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
 
     <h3>מועדי הרישום הרשמיים</h3>
     <p>הרישום לגני הילדים לשנת הלימודים תשפ״ח באתר עיריית נתניה יתקיים מיום ראשון, ב׳ בשבט תשפ״ז (10.01.2027), ועד יום שבת, כ״ב בשבט תשפ״ז (30.01.2027).</p>
-    <p><strong>שימו לב: יש להירשם באתר זה ובאתר עיריית נתניה, בשני האתרים במקביל.</strong><br><a href="https://edu.onecity.co.il/edu-registration-site/intro?customerId=274000" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
+    <p><strong>שימו לב: יש להירשם באתר זה ובאתר עיריית נתניה, בשני האתרים במקביל.</strong></p>
 
     <h3>גילאי הזכאים לרישום בהתאם לחוק חינוך חובה</h3>
     <ul>
@@ -318,11 +318,28 @@ function validIsraeliId(id){
   }
   return sum % 10 === 0;
 }
+function hebrewNumeral(n){
+  const ones=["","א","ב","ג","ד","ה","ו","ז","ח","ט"];
+  const tens=["","י","כ","ל","מ","נ","ס","ע","פ","צ"];
+  const hundreds=["","ק","ר","ש","ת","תק","תר","תש","תת","תתק"];
+  let s = hundreds[Math.floor(n/100)] || "";
+  n %= 100;
+  if(n===15) s += "טו";
+  else if(n===16) s += "טז";
+  else s += tens[Math.floor(n/10)] + ones[n%10];
+  if(s.length===1) return s + "'";
+  return s.slice(0,-1) + '"' + s.slice(-1);
+}
 function hebrewDate(iso){
   if(!iso) return "";
   try{
-    return new Intl.DateTimeFormat("he-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"})
-      .format(new Date(iso + "T12:00:00"));
+    const parts = {};
+    new Intl.DateTimeFormat("he-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"})
+      .formatToParts(new Date(iso + "T12:00:00"))
+      .forEach(p => { parts[p.type] = p.value; });
+    let year = Number(parts.year);
+    if(year >= 5000) year -= 5000;
+    return hebrewNumeral(Number(parts.day)) + " ב" + parts.month + " " + hebrewNumeral(year);
   }catch(e){ return ""; }
 }
 function val(name){ const el = form.elements[name]; return el ? el.value.trim() : ""; }
