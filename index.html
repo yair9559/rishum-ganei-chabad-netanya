@@ -526,7 +526,29 @@ function validateStep(){
   }
   return true;
 }
-$("#nextBtn").onclick = () => { if(validateStep() && step < 7){ step++; renderSteps(); saveDraft(); } };
+$("#nextBtn").onclick = async () => {
+  if(!validateStep() || step >= 7) return;
+  if(step === 1){
+    // בדיקת כפילות מוקדמת: ילד שכבר רשום נעצר כבר כאן
+    const btn = $("#nextBtn"), old = btn.textContent;
+    btn.disabled = true; btn.textContent = "בודק...";
+    try{
+      const r = await fetch(SCRIPT_URL, {method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify({type:"checkChildId",
+          childId: val("childId").replace(/\D/g,"").padStart(9,"0")})});
+      const d = await r.json();
+      if(d && d.ok && d.exists){
+        btn.disabled = false; btn.textContent = old;
+        stepError("הילד כבר רשום במערכת. אם מדובר בטעות, פנו למשרד הגנים.");
+        alert("הילד כבר רשום במערכת.\nאם מדובר בטעות, פנו למשרד הגנים.");
+        return;
+      }
+    }catch(e){ /* אם הבדיקה נכשלה, ממשיכים; השרת בודק שוב בשליחה */ }
+    btn.disabled = false; btn.textContent = old;
+  }
+  step++; renderSteps(); saveDraft();
+};
 $("#backBtn").onclick = () => { if(step > 1){ step--; renderSteps(); } };
 
 // חתימה
