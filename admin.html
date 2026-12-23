@@ -21,6 +21,8 @@ button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:
 .b1{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
 .b2{background:var(--green);color:#fff}
 .b3{background:#fff;color:var(--purple);border:2px solid var(--purple)}
+.b4{background:var(--turq);color:#fff;padding:8px 12px;font-size:14px;white-space:nowrap}
+.b4:disabled{opacity:.5;cursor:wait}
 .hidden{display:none!important}
 .tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
 @media(max-width:800px){.tools{grid-template-columns:1fr 1fr}}
@@ -143,7 +145,7 @@ function renderList(){
   $("#listTable").innerHTML =
     `<tr><th>ילד</th><th>ת״ז</th><th>מין</th><th>גיל</th><th>גן</th>
      <th>אופציה שנייה</th><th>צהרון</th><th>אם</th><th>אב</th>
-     <th>מקדמה</th><th>נרשם</th></tr>` +
+     <th>מקדמה</th><th>נרשם</th><th>נספח ד׳</th></tr>` +
     list.map(r => `<tr>
       <td>${esc(r.child.lastName)} ${esc(r.child.firstName)}</td>
       <td>${esc(r.child.idNumber)}</td><td>${esc(r.child.gender)}</td>
@@ -156,7 +158,36 @@ function renderList(){
       <td>${esc(r.mother.lastName)} ${esc(r.mother.firstName)}<br>${esc(r.mother.mobile)}</td>
       <td>${esc(r.father.lastName)} ${esc(r.father.firstName)}<br>${esc(r.father.mobile)}</td>
       <td>${Number(r.payment.immediate).toLocaleString("he-IL")} ₪</td>
-      <td>${esc(String(r.submittedAt || "").slice(0,10))}</td></tr>`).join("");
+      <td>${esc(String(r.submittedAt || "").slice(0,10))}</td>
+      <td><button class="b4" data-nispach="${esc(r.child.idNumber)}">נספח ד׳</button></td></tr>`).join("");
+  document.querySelectorAll("[data-nispach]").forEach(btn => {
+    btn.onclick = () => makeNispach(btn);
+  });
+}
+// הפקת נספח ד' מהתבנית הרשמית: שמות + ת"ז בלבד, בלי סמל גן.
+// הקובץ יורד למחשב/טלפון ונשמר גם בתיקיית הילד ב-Drive.
+// יאיר חותם ידנית לפני ההעברה להורים.
+async function makeNispach(btn){
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = "מפיק...";
+  try{
+    const d = await adminPost("nispachD", {childId: btn.dataset.nispach});
+    const bytes = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
+    const blob = new Blob([bytes], {type:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = d.filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    $("#status").textContent =
+      "נספח ד׳ הופק והורד. יש לחתום ידנית לפני ההעברה להורים.";
+  }catch(err){
+    alert("שגיאה בהפקת נספח ד׳: " + err.message);
+  }
+  btn.disabled = false;
+  btn.textContent = old;
 }
 function renderToggles(){
   $("#gardenToggles").innerHTML = GARDENS.map(g => `
