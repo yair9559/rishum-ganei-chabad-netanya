@@ -90,7 +90,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
     </ul>
 
     <h3>הרשמה לצהרון</h3>
-    <p>הורים המעוניינים במסגרת הצהרון יירשמו דרך אתר זה בעת הרישום לגן, יחתמו על תקנון הצהרון וישלמו מקדמה בסך 250 ₪.</p>
+    <p>הורים המעוניינים במסגרת הצהרון יירשמו דרך אתר זה בעת הרישום לגן, יחתמו על תקנון הצהרון וישלמו מקדמה בסך 250 ₪ (בגן ואהבת אין תשלום מקדמה).</p>
     <p>סבסוד הצהרון יינתן, נכון לשנת הלימודים תשפ״ז, על ידי המדינה לאמהות עובדות.</p>
 
     <h3>מסמכי חובה בעת הרישום</h3>
@@ -214,8 +214,9 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
   <section class="card step hidden" data-step="5">
     <h2>5. מסמכים</h2>
     <label>צילום תעודת זהות + ספח <span class="req">*</span></label>
-    <input type="file" id="idFile" accept="image/*,.pdf">
-    <div class="hint">אפשר לצלם מהטלפון. קובץ אחד, עד 8MB.</div>
+    <input type="file" id="idFile" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif,application/pdf,.pdf">
+    <div class="hint">אפשר לצלם מהטלפון. תמונה תוקטן אוטומטית ל-JPEG. קובץ סופי אחד, עד 8MB.</div>
+    <div class="hint" id="fileStatus"></div>
     <div class="err" id="fileErr"></div>
   </section>
 
@@ -225,9 +226,9 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
     <div class="placeholder" id="taknonPlaceholder">
       <strong>תקנונים</strong>
       <label class="check" style="margin-top:8px"><input type="checkbox" name="taknonGarden" required>
-        <span>קראתי ואישרתי את <a href="https://drive.google.com/file/d/1ajksKfVpiF6buc6Nd1nXLVYrMizAYQMM/view" target="_blank" rel="noopener">תקנון הגן</a>. <span class="req">*</span></span></label>
+        <span>קראתי ואישרתי את <a id="taknonGardenLink" href="https://drive.google.com/file/d/13CcD1MfJ0SGzzCcTVE_JSvLRZ_1QfTki/view?usp=drive_link" target="_blank" rel="noopener">תקנון הגן</a>. <span class="req">*</span></span></label>
       <label class="check hidden" id="taknonTzaharon" style="margin-top:8px"><input type="checkbox" name="taknonAfter">
-        <span>קראתי ואישרתי את <a href="https://drive.google.com/file/d/165RwHQ01n_UDwUuFrsXvEnmnFiOG1jtQ/view" target="_blank" rel="noopener">תקנון הצהרון</a>. <span class="req">*</span></span></label>
+        <span>קראתי ואישרתי את <a href="https://drive.google.com/file/d/1QVheGfFSeWjQecAow-cOaS0QFHcvXNef/view?usp=sharing" target="_blank" rel="noopener">תקנון הצהרון</a>. <span class="req">*</span></span></label>
     </div>
     <label class="check"><input type="checkbox" name="declaration" required>
       אני מצהיר/ה שכל הפרטים שמילאתי נכונים ומלאים. <span class="req">*</span></label>
@@ -282,7 +283,10 @@ const GARDENS = [
   {name:"ואהבת",       symbol:"814079", teacher:"מושקי קאליש", address:"אריק לביא 44", gender:"מעורב", ages:[3,4]}
 ];
 // תשלומים
-const PAY = {advance:200, afterAdvance:250, fee:2.5, melamedMonthly:140, cultureMonthly:100, afterMonthly:1085, months:10};
+const PAY = {advance:200, afterAdvance:250, fee:2.5, melamedMonthly:140, cultureMonthly:100,
+  guardMonthly:35, afterMonthly:1085, vaahavtaAfterMonthly:1163, months:10};
+const TAKNON_GARDEN_URL = "https://drive.google.com/file/d/13CcD1MfJ0SGzzCcTVE_JSvLRZ_1QfTki/view?usp=drive_link";
+const TAKNON_VAAHAVTA_URL = "https://drive.google.com/file/d/1FnJOwQJ8c3EjHHSIf0kFwhypHJNOMrp3/view?usp=sharing";
 const CITY_URL = "https://edu.onecity.co.il/edu-registration-site/intro?customerId=274000"; // אתר עיריית נתניה (כתובת רישום מדויקת תעודכן כשתיימסר)
 
 const $ = s => document.querySelector(s);
@@ -290,6 +294,218 @@ const form = $("#form");
 let step = 1;
 const STEP_NAMES = ["פרטי הילד","בחירת גן","פרטי הורים","בריאות","מסמכים","הצהרה וחתימה","סיכום תשלום"];
 let fullGardens = new Set();
+
+// מסמך ת"ז + ספח: תמונות מהטלפון מוקטנות ומומרות ל-JPEG לפני השליחה,
+// כדי שקובץ HEIC או תמונה ענקית לא יישמרו ב-Drive כקובץ שאי אפשר להציג.
+const MAX_ID_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_SOURCE_IMAGE_BYTES = 30 * 1024 * 1024;
+const MAX_ID_IMAGE_DIMENSION = 1600;
+let preparedIdFile = null;
+let preparedIdFileFor = null;
+let prepareIdFilePromise = null;
+let prepareIdFileError = "";
+let idFilePreparing = false;
+
+function idFileError(message){
+  const err = new Error(message);
+  err.isIdFileError = true;
+  return err;
+}
+function idFileExtension(name){
+  const match = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+  return match ? match[1] : "";
+}
+function idFileBaseName(name){
+  const clean = String(name || "תעודת זהות וספח").split(/[\\/]/).pop()
+    .replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  const base = clean.replace(/\.(jpe?g|png|heic|heif|pdf|webp|gif|bmp)$/i, "").trim();
+  return (base || "תעודת זהות וספח").slice(0, 80);
+}
+function bytesStartWith(bytes, expected){
+  return expected.every((value, i) => bytes[i] === value);
+}
+function bytesAscii(bytes, start, length){
+  return Array.from(bytes.slice(start, start + length))
+    .map(value => String.fromCharCode(value)).join("");
+}
+async function detectIdFileKind(file){
+  let bytes = new Uint8Array();
+  try{ bytes = new Uint8Array(await file.slice(0, 64).arrayBuffer()); }catch(e){}
+  if(bytesStartWith(bytes, [0x25,0x50,0x44,0x46,0x2d])) return "pdf"; // %PDF-
+  if(bytesStartWith(bytes, [0xff,0xd8,0xff])) return "jpeg";
+  if(bytesStartWith(bytes, [0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])) return "png";
+  if(bytesAscii(bytes, 0, 4) === "RIFF" && bytesAscii(bytes, 8, 4) === "WEBP") return "webp";
+  if(bytesAscii(bytes, 4, 4) === "ftyp"){
+    const brands = [];
+    for(let i = 8; i + 4 <= bytes.length; i += 4) brands.push(bytesAscii(bytes, i, 4));
+    if(brands.some(brand => ["heic","heix","hevc","hevx","heim","heis",
+        "hevm","hevs","heif","mif1","mif2","msf1"].includes(brand))) return "heic";
+  }
+
+  const type = String(file.type || "").toLowerCase().split(";")[0].trim();
+  const ext = idFileExtension(file.name);
+  if(type === "application/pdf" || ext === "pdf") return "pdf";
+  if(type === "image/heic" || type === "image/heif" || ext === "heic" || ext === "heif")
+    return "heic";
+  if(type === "image/jpeg" || ext === "jpg" || ext === "jpeg") return "jpeg";
+  if(type === "image/png" || ext === "png") return "png";
+  if(type === "image/webp" || ext === "webp") return "webp";
+  if(type.startsWith("image/")) return "image";
+  return "unknown";
+}
+async function decodeIdImage(file){
+  if(window.createImageBitmap){
+    try{
+      return await createImageBitmap(file, {imageOrientation:"from-image"});
+    }catch(e){
+      try{ return await createImageBitmap(file); }catch(e2){}
+    }
+  }
+  const url = URL.createObjectURL(file);
+  try{
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    return img;
+  }finally{
+    // לא מבטלים מיד: התמונה צריכה להישאר זמינה עד סיום הציור ב-canvas.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+function canvasToJpegBlob(canvas, quality){
+  return new Promise((resolve, reject) => {
+    if(canvas.toBlob){
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("canvas")), "image/jpeg", quality);
+      return;
+    }
+    try{
+      const data = canvas.toDataURL("image/jpeg", quality).split(",")[1];
+      const binary = atob(data);
+      const bytes = new Uint8Array(binary.length);
+      for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      resolve(new Blob([bytes], {type:"image/jpeg"}));
+    }catch(e){ reject(e); }
+  });
+}
+async function prepareIdFile(file){
+  if(!file) throw idFileError("נא לצרף צילום תעודת זהות + ספח.");
+  if(!file.size) throw idFileError("הקובץ שנבחר ריק. נא לבחור צילום אחר.");
+
+  const kind = await detectIdFileKind(file);
+  if(kind === "pdf"){
+    if(file.size > MAX_ID_FILE_BYTES)
+      throw idFileError("קובץ ה-PDF גדול מדי (עד 8MB). נא לצלם את התעודה והספח כתמונה או להעלות PDF קטן יותר.");
+    return new File([file], idFileBaseName(file.name) + ".pdf",
+      {type:"application/pdf", lastModified:file.lastModified || Date.now()});
+  }
+  if(!["jpeg","png","heic","webp","image"].includes(kind))
+    throw idFileError("סוג הקובץ אינו נתמך. נא להעלות צילום JPG, PNG או PDF.");
+  if(file.size > MAX_SOURCE_IMAGE_BYTES)
+    throw idFileError("התמונה גדולה מדי גם לדחיסה. נא לצלם מחדש או להעלות JPG, PNG או PDF קטן יותר.");
+
+  let source = null;
+  try{
+    source = await decodeIdImage(file);
+    const sourceWidth = source.naturalWidth || source.width;
+    const sourceHeight = source.naturalHeight || source.height;
+    if(!sourceWidth || !sourceHeight) throw new Error("missing dimensions");
+
+    const initialScale = Math.min(1,
+      MAX_ID_IMAGE_DIMENSION / Math.max(sourceWidth, sourceHeight));
+    let width = Math.max(1, Math.round(sourceWidth * initialScale));
+    let height = Math.max(1, Math.round(sourceHeight * initialScale));
+    let quality = 0.85;
+    let blob = null;
+
+    // בדרך כלל 1600px באיכות 0.85 מספיק בהרבה. רק אם עדיין חורגים
+    // מ-8MB מורידים בהדרגה איכות/גודל, במקום לשלוח קובץ ענק.
+    for(let attempt = 0; attempt < 8; attempt++){
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if(!ctx) throw new Error("canvas unavailable");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(source, 0, 0, width, height);
+      blob = await canvasToJpegBlob(canvas, quality);
+      if(blob.size <= MAX_ID_FILE_BYTES) break;
+      if(quality > 0.55){
+        quality = Math.max(0.55, quality - 0.1);
+      }else if(Math.max(width, height) > 900){
+        width = Math.max(1, Math.round(width * 0.8));
+        height = Math.max(1, Math.round(height * 0.8));
+        quality = 0.75;
+      }else{
+        break;
+      }
+    }
+
+    if(!blob || blob.type !== "image/jpeg")
+      throw new Error("jpeg conversion failed");
+    if(blob.size > MAX_ID_FILE_BYTES)
+      throw idFileError("גם אחרי דחיסה הקובץ גדול מ-8MB. נא לצלם מחדש מקרוב או להעלות JPG, PNG או PDF קטן יותר.");
+    return new File([blob], idFileBaseName(file.name) + ".jpg",
+      {type:"image/jpeg", lastModified:Date.now()});
+  }catch(err){
+    if(err && err.isIdFileError) throw err;
+    if(kind === "heic")
+      throw idFileError("הדפדפן לא הצליח להמיר את תמונת ה-HEIC/HEIF מהטלפון. נא להעלות צילום JPG, PNG או PDF.");
+    throw idFileError("לא הצלחנו לקרוא את התמונה. נא להעלות צילום JPG, PNG או PDF.");
+  }finally{
+    if(source && typeof source.close === "function") source.close();
+  }
+}
+function setIdFileStatus(message, isError){
+  $("#fileStatus").textContent = isError ? "" : (message || "");
+  $("#fileErr").textContent = isError ? (message || "") : "";
+}
+function prepareSelectedIdFile(){
+  const file = $("#idFile").files[0];
+  if(!file) return Promise.reject(idFileError("נא לצרף צילום תעודת זהות + ספח."));
+  if(preparedIdFileFor === file && preparedIdFile)
+    return Promise.resolve(preparedIdFile);
+  if(preparedIdFileFor === file && prepareIdFilePromise)
+    return prepareIdFilePromise;
+
+  preparedIdFileFor = file;
+  preparedIdFile = null;
+  prepareIdFileError = "";
+  idFilePreparing = true;
+  setIdFileStatus("מכינים את הקובץ להעלאה...", false);
+  prepareIdFilePromise = prepareIdFile(file).then(prepared => {
+    if(preparedIdFileFor === file){
+      preparedIdFile = prepared;
+      prepareIdFileError = "";
+      idFilePreparing = false;
+      setIdFileStatus("הקובץ מוכן להעלאה (" +
+        (prepared.size / 1024 / 1024).toFixed(2) + "MB).", false);
+    }
+    return prepared;
+  }).catch(err => {
+    if(preparedIdFileFor === file){
+      preparedIdFile = null;
+      prepareIdFilePromise = null;
+      prepareIdFileError = err.message || "לא הצלחנו להכין את הקובץ.";
+      idFilePreparing = false;
+      setIdFileStatus(prepareIdFileError, true);
+    }
+    throw err;
+  });
+  return prepareIdFilePromise;
+}
+$("#idFile").addEventListener("change", () => {
+  preparedIdFile = null;
+  preparedIdFileFor = null;
+  prepareIdFilePromise = null;
+  prepareIdFileError = "";
+  idFilePreparing = false;
+  setIdFileStatus("", false);
+  if($("#idFile").files[0]) prepareSelectedIdFile().catch(() => {});
+});
 
 // שדות הורה (אם/אב)
 function parentFields(prefix){
@@ -377,6 +593,8 @@ function updateAliyah(){
 }
 function updateTaknon(){
   $("#taknonTzaharon").classList.toggle("hidden", radioVal("afterSchool") !== "כן");
+  $("#taknonGardenLink").href = $("#gardenSelect").value === "814079"
+    ? TAKNON_VAAHAVTA_URL : TAKNON_GARDEN_URL;
 }
 function updateCityApprovals(){
   for(const p of ["mother","father"]){
@@ -425,27 +643,37 @@ async function loadFullGardens(){
 function payment(){
   const after = radioVal("afterSchool") === "כן";
   const boy = radioVal("childGender") === "בן";
-  const advanceBase = PAY.advance + (after ? PAY.afterAdvance : 0);
-  const immediate = advanceBase + PAY.fee;
   const garden = GARDENS.find(g => g.symbol === $("#gardenSelect").value);
-  const annualMelamed = boy ? PAY.melamedMonthly * PAY.months : 0;
+  const isVaahavta = !!(garden && garden.symbol === "814079");
+  const isHashimcha = !!(garden && garden.symbol === "757765");
+  const advanceBase = isVaahavta ? 0 : PAY.advance + (after ? PAY.afterAdvance : 0);
+  const immediate = isVaahavta ? 0 : advanceBase + PAY.fee;
+  const annualMelamed = boy && !isVaahavta ? PAY.melamedMonthly * PAY.months : 0;
   const annualCulture = garden && garden.mukshar ? PAY.cultureMonthly * PAY.months : 0;
-  const annualGarden = annualMelamed + annualCulture;
-  const annualAfter = after ? PAY.afterMonthly * PAY.months : 0;
+  const annualGuard = isHashimcha ? PAY.guardMonthly * PAY.months : 0;
+  const annualGarden = annualMelamed + annualCulture + annualGuard;
+  const afterMonthly = isVaahavta ? PAY.vaahavtaAfterMonthly : PAY.afterMonthly;
+  const annualAfter = after ? afterMonthly * PAY.months : 0;
   const annualTotal = annualGarden + annualAfter;
-  return {after, boy, advanceBase, immediate, annualMelamed, annualCulture, annualGarden, annualAfter, annualTotal,
+  return {after, boy, gardenSymbol:garden ? garden.symbol : "", isVaahavta, isHashimcha,
+          advanceBase, immediate, annualMelamed, annualCulture, annualGuard,
+          guardMonthly:isHashimcha ? PAY.guardMonthly : 0, annualGarden,
+          afterMonthly, annualAfter, annualTotal,
           afterAdvance: Math.max(0, annualTotal - advanceBase)};
 }
 function renderPayment(){
   const p = payment();
   const rows = [
-    ["מקדמה לגן", PAY.advance],
-    ...(p.after ? [["מקדמה לצהרון", PAY.afterAdvance]] : []),
-    ["עמלת גבייה", PAY.fee],
+    ...(p.isVaahavta
+      ? [["מקדמה", 0]]
+      : [["מקדמה לגן", PAY.advance],
+         ...(p.after ? [["מקדמה לצהרון", PAY.afterAdvance]] : []),
+         ["עמלת גבייה", PAY.fee]]),
     ["סך הכול לתשלום מיידי", p.immediate, "total"],
-    ...(p.boy ? [[`מלמד: ${PAY.melamedMonthly} ₪ לחודש × ${PAY.months} חודשים`, p.annualMelamed]] : []),
+    ...(p.annualMelamed ? [[`מלמד: ${PAY.melamedMonthly} ₪ לחודש × ${PAY.months} חודשים`, p.annualMelamed]] : []),
     ...(p.annualCulture ? [[`סל תרבות וחוגים: ${PAY.cultureMonthly} ₪ לחודש × ${PAY.months} חודשים`, p.annualCulture]] : []),
-    ...(p.after ? [[`צהרון: ${PAY.afterMonthly.toLocaleString("he-IL")} ₪ לחודש × ${PAY.months} חודשים`, p.annualAfter]] : []),
+    ...(p.annualGuard ? [[`שמירה: ${PAY.guardMonthly} ₪ לחודש × ${PAY.months} חודשים`, p.annualGuard]] : []),
+    ...(p.after ? [[`צהרון: ${p.afterMonthly.toLocaleString("he-IL")} ₪ לחודש × ${PAY.months} חודשים`, p.annualAfter]] : []),
     ["סיכום שנתי", p.annualTotal, "total"],
     ["סיכום שנתי לאחר תשלום המקדמה", p.afterAdvance, "total"]
   ];
@@ -509,7 +737,15 @@ function validateStep(){
   if(step === 5){
     const f = $("#idFile").files[0];
     if(!f) return stepError("נא לצרף צילום תעודת זהות + ספח.");
-    if(f.size > 8*1024*1024) return stepError("הקובץ גדול מדי (עד 8MB).");
+    if(preparedIdFileFor === f && prepareIdFileError)
+      return stepError(prepareIdFileError);
+    if(preparedIdFileFor === f && idFilePreparing)
+      return stepError("רגע, מכינים את הקובץ להעלאה...");
+    if(preparedIdFileFor === f && preparedIdFile &&
+        preparedIdFile.size > MAX_ID_FILE_BYTES)
+      return stepError("הקובץ גדול מדי גם אחרי דחיסה (עד 8MB).");
+    // תמונה מקורית גדולה מ-8MB אינה נדחית כאן: היא תוקטן ל-JPEG
+    // לפני השליחה, והמגבלה נאכפת על הקובץ הסופי.
   }
   if(step === 6){
     if(!form.elements.taknonGarden.checked) return stepError("נא לאשר את תקנון הגן.");
@@ -527,6 +763,18 @@ function validateStep(){
   return true;
 }
 $("#nextBtn").onclick = async () => {
+  if(step === 5 && $("#idFile").files[0]){
+    const btn = $("#nextBtn"), old = btn.textContent;
+    btn.disabled = true; btn.textContent = "מכין קובץ...";
+    try{
+      await prepareSelectedIdFile();
+    }catch(err){
+      btn.disabled = false; btn.textContent = old;
+      stepError(err.message || "לא הצלחנו להכין את הקובץ.");
+      return;
+    }
+    btn.disabled = false; btn.textContent = old;
+  }
   if(!validateStep() || step >= 7) return;
   if(step === 1){
     // בדיקת כפילות מוקדמת: ילד שכבר רשום נעצר כבר כאן
@@ -575,7 +823,7 @@ form.addEventListener("change", e => {
   if(["childGender","childBirthDate"].includes(e.target.name)){ updateComputedAge(); fillGardenSelects(); }
   if(e.target.name === "afterSchool") updateTaknon();
   if(e.target.name === "childBirthCountry") updateAliyah();
-  if(e.target.id === "gardenSelect"){ fillGardenSelects(); }
+  if(e.target.id === "gardenSelect"){ fillGardenSelects(); updateTaknon(); }
   if(e.target.name === "sensitivities")
     updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
     $("#sensDetailBox").classList.toggle("hidden", radioVal("sensitivities") !== "יש");
@@ -645,17 +893,37 @@ function fileToBase64(file){
 }
 form.addEventListener("submit", async e => {
   e.preventDefault();
+  const btn = $("#sendBtn");
+  if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = "מכין קובץ...";
+  let preparedFile = null;
+  if($("#idFile").files[0]){
+    try{
+      preparedFile = await prepareSelectedIdFile();
+    }catch(err){
+      btn.disabled = false; btn.textContent = "שליחת רישום";
+      step = 5; renderSteps();
+      stepError(err.message || "לא הצלחנו להכין את הקובץ.");
+      return;
+    }
+  }
   for(let s=1;s<=6;s++){ const keep = step; step = s; const ok = validateStep(); step = keep;
-    if(!ok){ step = s; renderSteps(); return; } }
+    if(!ok){
+      btn.disabled = false; btn.textContent = "שליחת רישום";
+      step = s; renderSteps(); return;
+    } }
   const msg = $("#msg"); msg.className = ""; msg.textContent = "";
   if(!SCRIPT_URL){
     msg.className = "bad";
     msg.textContent = "האתר עדיין לא מחובר לשרת (חסרה כתובת Apps Script). הטיוטה נשמרה בדפדפן.";
+    btn.disabled = false; btn.textContent = "שליחת רישום";
     return;
   }
-  const btn = $("#sendBtn"); btn.disabled = true; btn.textContent = "שולח...";
+  btn.textContent = "שולח...";
   try{
-    const f = $("#idFile").files[0];
+    const f = preparedFile || await prepareSelectedIdFile();
+    if(f.size > MAX_ID_FILE_BYTES)
+      throw new Error("הקובץ גדול מדי גם אחרי דחיסה (עד 8MB).");
     const payload = {
       type: "register",
       child: {lastName:val("childLastName"), firstName:val("childFirstName"),
@@ -703,8 +971,8 @@ form.addEventListener("submit", async e => {
       <p><strong>שימו לב:</strong> יש להשלים גם את הרישום באתר עיריית נתניה:<br>
       <a href="${CITY_URL}" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
       <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
-      <p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
-      <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>`;
+      ${p.immediate > 0 ? `<p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
+      <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>` : ""}`;
     th.classList.remove("hidden");
     window.scrollTo({top:0, behavior:"smooth"});
   }catch(err){

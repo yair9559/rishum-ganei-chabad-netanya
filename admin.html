@@ -470,7 +470,8 @@ function exportCsv(){
     "אם - שם משפחה","אם - שם פרטי","אם - ת״ז","אם - כתובת","אם - עיר","אם - נייד","אם - מייל",
     "אב - שם משפחה","אב - שם פרטי","אב - ת״ז","אב - כתובת","אב - עיר","אב - נייד","אב - מייל",
     "קופת חולים","רגישויות","פירוט רגישויות","בעיות בריאות","פירוט בריאות",
-    "סיכום מקדמה","סל תרבות וחוגים שנתי","תשלום שנתי לגן","תשלום שנתי לצהרון","סיכום אחרי מקדמה"];
+    "סיכום מקדמה","סל תרבות וחוגים שנתי","תשלום שנתי לגן","תשלום שנתי לצהרון","סיכום אחרי מקדמה",
+    "שמירה שנתית"];
   const lines = [head.join(",")];
   filtered().forEach(r => {
     const p = r.payment;
@@ -484,7 +485,8 @@ function exportCsv(){
       r.father.mobile, r.father.email,
       r.health.hmo, r.health.sensitivities, r.health.sensDetail,
       r.health.healthIssues, r.health.healthDetail,
-      p.immediate, p.annualCulture || 0, p.annualGarden, p.annualAfter, p.afterAdvance];
+      p.immediate, p.annualCulture || 0, p.annualGarden, p.annualAfter, p.afterAdvance,
+      p.annualGuard || 0];
     lines.push(cells.map(c => `"${String(c ?? "").replace(/"/g,'""')}"`).join(","));
   });
   const blob = new Blob(["\ufeff" + lines.join("\r\n")],
