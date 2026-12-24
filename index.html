@@ -90,7 +90,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
     </ul>
 
     <h3>הרשמה לצהרון</h3>
-    <p>הורים המעוניינים במסגרת הצהרון יירשמו דרך אתר זה בעת הרישום לגן, יחתמו על תקנון הצהרון וישלמו מקדמה בסך 250 ₪ (בגן ואהבת אין תשלום מקדמה).</p>
+    <p>הורים המעוניינים במסגרת הצהרון יירשמו דרך אתר זה בעת הרישום לגן, יחתמו על תקנון הצהרון וישלמו מקדמה בסך 250 ₪ (בגן ואהבת אין מקדמה לגן, אך מקדמת הצהרון חלה גם בו).</p>
     <p>סבסוד הצהרון יינתן, נכון לשנת הלימודים תשפ״ז, על ידי המדינה לאמהות עובדות.</p>
 
     <h3>מסמכי חובה בעת הרישום</h3>
@@ -249,6 +249,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
     <h2>7. סיכום תשלום</h2>
     <div id="paySummary"></div>
     <p class="registration-note">הרישום הוא בקשה, ואינו שיבוץ סופי לגן. אישור קליטה יישלח למייל.</p>
+    <p id="creditCardNote" class="hidden">שאר התשלומים השנתיים ייגבו מכרטיס האשראי שהזנתם. אם ברצונכם לשלם בכרטיס אחר, נא לעדכן את המזכירות עד 01/07/2027.</p>
     <button type="submit" class="btn-send" id="sendBtn">שליחת רישום</button>
   </section>
 
@@ -285,6 +286,11 @@ const GARDENS = [
 // תשלומים
 const PAY = {advance:200, afterAdvance:250, fee:2.5, melamedMonthly:140, cultureMonthly:100,
   guardMonthly:35, afterMonthly:1085, vaahavtaAfterMonthly:1163, months:10};
+const PAY_URL_ADVANCE = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698403"; // 200 + 2.5
+const PAY_URL_AFTER = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698416"; // 450 + 2.5
+// TODO: צריך קישור אמינות נפרד למקדמת צהרון בלבד בגן ואהבת: 250 + 2.5 = 252.5 ₪. כשיתקבל, להדביק כאן.
+const PAY_URL_VAAHAVTA_AFTER = "";
+const CREDIT_CARD_NOTE = "שאר התשלומים השנתיים ייגבו מכרטיס האשראי שהזנתם. אם ברצונכם לשלם בכרטיס אחר, נא לעדכן את המזכירות עד 01/07/2027.";
 const TAKNON_GARDEN_URL = "https://drive.google.com/file/d/13CcD1MfJ0SGzzCcTVE_JSvLRZ_1QfTki/view?usp=drive_link";
 const TAKNON_VAAHAVTA_URL = "https://drive.google.com/file/d/1FnJOwQJ8c3EjHHSIf0kFwhypHJNOMrp3/view?usp=sharing";
 const CITY_URL = "https://edu.onecity.co.il/edu-registration-site/intro?customerId=274000"; // אתר עיריית נתניה (כתובת רישום מדויקת תעודכן כשתיימסר)
@@ -646,8 +652,9 @@ function payment(){
   const garden = GARDENS.find(g => g.symbol === $("#gardenSelect").value);
   const isVaahavta = !!(garden && garden.symbol === "814079");
   const isHashimcha = !!(garden && garden.symbol === "757765");
-  const advanceBase = isVaahavta ? 0 : PAY.advance + (after ? PAY.afterAdvance : 0);
-  const immediate = isVaahavta ? 0 : advanceBase + PAY.fee;
+  const advanceBase = isVaahavta ? (after ? PAY.afterAdvance : 0)
+    : PAY.advance + (after ? PAY.afterAdvance : 0);
+  const immediate = advanceBase > 0 ? advanceBase + PAY.fee : 0;
   const annualMelamed = boy && !isVaahavta ? PAY.melamedMonthly * PAY.months : 0;
   const annualCulture = garden && garden.mukshar ? PAY.cultureMonthly * PAY.months : 0;
   const annualGuard = isHashimcha ? PAY.guardMonthly * PAY.months : 0;
@@ -665,7 +672,8 @@ function renderPayment(){
   const p = payment();
   const rows = [
     ...(p.isVaahavta
-      ? [["מקדמה", 0]]
+      ? (p.after ? [["מקדמה לצהרון", PAY.afterAdvance], ["עמלת גבייה", PAY.fee]]
+                 : [["מקדמה", 0]])
       : [["מקדמה לגן", PAY.advance],
          ...(p.after ? [["מקדמה לצהרון", PAY.afterAdvance]] : []),
          ["עמלת גבייה", PAY.fee]]),
@@ -679,6 +687,7 @@ function renderPayment(){
   ];
   $("#paySummary").innerHTML = `<table class="pay">` + rows.map(r =>
     `<tr class="${r[2]||""}"><td>${r[0]}</td><td>${r[1].toLocaleString("he-IL")} ₪</td></tr>`).join("") + `</table>`;
+  $("#creditCardNote").classList.toggle("hidden", !(p.immediate > 0));
   updateTaknon();
 }
 
@@ -959,9 +968,8 @@ form.addEventListener("submit", async e => {
     localStorage.removeItem(DRAFT_KEY);
     const p = payment();
     const g = GARDENS.find(x => x.symbol === $("#gardenSelect").value);
-    const payUrl = p.after
-      ? "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698416"
-      : "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698403";
+    const payUrl = p.isVaahavta && p.after ? PAY_URL_VAAHAVTA_AFTER
+      : p.after ? PAY_URL_AFTER : PAY_URL_ADVANCE;
     form.classList.add("hidden");
     $("#stepsBar").classList.add("hidden");
     const th = $("#thanks");
@@ -971,8 +979,11 @@ form.addEventListener("submit", async e => {
       <p><strong>שימו לב:</strong> יש להשלים גם את הרישום באתר עיריית נתניה:<br>
       <a href="${CITY_URL}" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
       <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
-      ${p.immediate > 0 ? `<p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
-      <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>` : ""}`;
+      ${p.immediate > 0 && payUrl ? `<p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
+      <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>
+      <p>${CREDIT_CARD_NOTE}</p>`
+        : p.immediate > 0 ? `<p>להשלמת הרישום יש לשלם מקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪. קישור לתשלום יישלח אליכם מהמזכירות.</p>
+      <p>${CREDIT_CARD_NOTE}</p>` : ""}`;
     th.classList.remove("hidden");
     window.scrollTo({top:0, behavior:"smooth"});
   }catch(err){
