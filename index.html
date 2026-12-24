@@ -288,8 +288,7 @@ const PAY = {advance:200, afterAdvance:250, fee:2.5, melamedMonthly:140, culture
   guardMonthly:35, afterMonthly:1085, vaahavtaAfterMonthly:1163, months:10};
 const PAY_URL_ADVANCE = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698403"; // 200 + 2.5
 const PAY_URL_AFTER = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698416"; // 450 + 2.5
-// TODO: צריך קישור אמינות נפרד למקדמת צהרון בלבד בגן ואהבת: 250 + 2.5 = 252.5 ₪. כשיתקבל, להדביק כאן.
-const PAY_URL_VAAHAVTA_AFTER = "";
+const PAY_URL_VAAHAVTA_AFTER = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=768329"; // מקדמת צהרון בלבד בגן ואהבת: 250 + 2.5
 const CREDIT_CARD_NOTE = "שאר התשלומים השנתיים ייגבו מכרטיס האשראי שהזנתם. אם ברצונכם לשלם בכרטיס אחר, נא לעדכן את המזכירות עד 01/07/2027.";
 const TAKNON_GARDEN_URL = "https://drive.google.com/file/d/13CcD1MfJ0SGzzCcTVE_JSvLRZ_1QfTki/view?usp=drive_link";
 const TAKNON_VAAHAVTA_URL = "https://drive.google.com/file/d/1FnJOwQJ8c3EjHHSIf0kFwhypHJNOMrp3/view?usp=sharing";
@@ -979,10 +978,8 @@ form.addEventListener("submit", async e => {
       <p><strong>שימו לב:</strong> יש להשלים גם את הרישום באתר עיריית נתניה:<br>
       <a href="${CITY_URL}" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
       <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
-      ${p.immediate > 0 && payUrl ? `<p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
+      ${p.immediate > 0 ? `<p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
       <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>
-      <p>${CREDIT_CARD_NOTE}</p>`
-        : p.immediate > 0 ? `<p>להשלמת הרישום יש לשלם מקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪. קישור לתשלום יישלח אליכם מהמזכירות.</p>
       <p>${CREDIT_CARD_NOTE}</p>` : ""}`;
     th.classList.remove("hidden");
     window.scrollTo({top:0, behavior:"smooth"});
