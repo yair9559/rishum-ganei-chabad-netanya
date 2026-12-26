@@ -55,6 +55,9 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
 .alert{background:#fff7d6;border:2px solid #e6c200;border-radius:12px;padding:12px;margin:12px 0;font-weight:bold}
 .btn-start{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;width:100%;font-size:22px;padding:16px;margin-top:16px}
 .age-box{background:var(--soft);border-radius:10px;padding:12px;font-weight:bold;color:var(--purple)}
+.closed{text-align:center;padding:34px 22px}
+.closed h2{border:0;font-size:26px}
+.closed .when{font-size:22px;font-weight:bold;color:var(--purple)}
 .thanks{text-align:center}.thanks h2{border:0;font-size:26px}
 .thanks .pay-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:15px 26px;border-radius:12px;margin-top:14px}
 </style>
@@ -71,6 +74,14 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
   <nav class="site-nav"><a href="https://yair9559.github.io/rishum-ganei-chabad-netanya/admin.html">כניסה לניהול</a></nav>
 </header>
 <main>
+
+  <!-- אתר סגור: מוצג כשהרישום טרם נפתח, בלי טופס -->
+  <section class="card closed hidden" id="closedCard">
+    <h2>הרישום טרם נפתח</h2>
+    <p>הרישום לגני חב״ד נתניה לשנת הלימודים תשפ״ח ייפתח</p>
+    <p class="when">ביום שלישי, 29/12/2026</p>
+    <p>נשמח לראותכם כאן ביום הפתיחה. בהצלחה רבה!</p>
+  </section>
 
   <!-- דף הקדמה -->
   <section class="card intro" id="intro">
@@ -109,7 +120,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
       <li>הנהלת הגנים תעשה את מירב המאמצים לשבץ את הילדים לגן המבוקש על ידכם. השיבוץ בפועל לגנים יחל לאחר 01/04/2027, ואנו עושים את מירב המאמצים להיענות לבקשות ההורים.</li>
     </ul>
     <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
-    <button type="button" class="btn-start" id="startBtn">לרישום</button>
+    <button type="button" class="btn-start" id="startBtn" disabled>בודק...</button>
   </section>
 
   <section class="card thanks hidden" id="thanks"></section>
@@ -634,13 +645,36 @@ function updateFullBox(){
   const sym = $("#gardenSelect").value;
   $("#fullBox").classList.toggle("hidden", !(sym && fullGardens.has(sym)));
 }
+let siteOpen = null; // null = טרם ידוע
+function applySiteState(){
+  const closed = siteOpen === false;
+  $("#closedCard").classList.toggle("hidden", !closed);
+  if(closed){
+    $("#intro").classList.add("hidden");
+    $("#stepsBar").classList.add("hidden");
+    form.classList.add("hidden");
+  }
+  const btn = $("#startBtn");
+  btn.disabled = siteOpen === null;
+  btn.textContent = siteOpen === null ? "בודק..."
+    : (hasDraft() ? "להמשך הרישום" : "לרישום");
+}
+function hasDraft(){
+  try{ return !!localStorage.getItem(DRAFT_KEY); }catch(e){ return false; }
+}
 async function loadFullGardens(){
-  if(!SCRIPT_URL) return;
+  if(!SCRIPT_URL){ siteOpen = true; applySiteState(); return; }
   try{
     const r = await fetch(SCRIPT_URL + "?action=gardens");
     const d = await r.json();
-    if(d && d.ok) fullGardens = new Set(d.full || []);
+    if(d && d.ok){
+      fullGardens = new Set(d.full || []);
+      // שרת ישן בלי siteOpen נחשב פתוח; השרת חוסם שליחה כשהאתר סגור
+      siteOpen = d.siteOpen !== false;
+    }
   }catch(e){}
+  if(siteOpen === null) siteOpen = true; // תקלת רשת: לא חוסמים, השרת בודק בשליחה
+  applySiteState();
   fillGardenSelects();
 }
 
@@ -1001,10 +1035,8 @@ function parentData(p){
 loadDraft();
 updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
 renderSteps();
+applySiteState();
 loadFullGardens();
-try{
-  if(localStorage.getItem(DRAFT_KEY)) $("#startBtn").textContent = "להמשך הרישום";
-}catch(e){}
 $("#startBtn").onclick = () => {
   $("#intro").classList.add("hidden");
   $("#stepsBar").classList.remove("hidden");

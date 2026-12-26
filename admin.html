@@ -40,6 +40,8 @@ th{background:#f6f1fb;color:var(--purple)}
 .slider:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:.2s}
 .switch input:checked + .slider{background:var(--err)}
 .switch input:checked + .slider:before{transform:translateX(-26px)}
+.switch-open input:checked + .slider{background:var(--green)}
+.switch input:disabled + .slider{opacity:.5;cursor:wait}
 #status{margin:10px 0;font-weight:bold}
 .err{color:var(--err)}
 .site-nav{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
@@ -84,6 +86,21 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
   </section>
 
   <div id="app" class="hidden">
+    <section class="card" id="siteCard">
+      <h2>אתר ההורים — פתוח או סגור</h2>
+      <div class="garden-row">
+        <span><strong>הרישום באתר ההורים</strong>
+          <span class="badge" id="siteStateBadge">בודק...</span><br>
+          <span id="siteStateText">כשהאתר סגור, ההורים רואים הודעה
+          שהרישום ייפתח ביום שלישי, 29/12/2026, בלי טופס.</span></span>
+        <label class="switch switch-open" aria-label="פתיחה או סגירה של אתר ההורים">
+          <input type="checkbox" id="siteOpenToggle" disabled>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="siteStatus" style="margin-top:8px;font-weight:bold"></div>
+    </section>
+
     <section class="card" id="shareCard">
       <h2>שליחת קישור אתר ההרשמה להורים</h2>
       <p>שלחו להורים את קישור אתר ההרשמה לגנים, בוואטסאפ, במייל או בכל דרך אחרת:</p>
@@ -199,6 +216,7 @@ async function loadAll(){
   fullGardens = new Set(d.full || []);
   autoFull = new Set(d.autoFull || []);
   gardenCounts = d.counts || {};
+  renderSiteState(d.siteOpen === true);
   renderList(); renderToggles();
 }
 function filtered(){
@@ -434,6 +452,35 @@ $("#shareNativeBtn").onclick = async () => {
   }catch(e){
     if(e && e.name !== "AbortError")
       $("#shareStatus").textContent = "השיתוף לא הושלם, אפשר לנסות דרך אחרת.";
+  }
+};
+// ===== פתיחה וסגירה של אתר ההורים =====
+function renderSiteState(open){
+  const cb = $("#siteOpenToggle");
+  cb.checked = !!open;
+  cb.disabled = false;
+  const badge = $("#siteStateBadge");
+  badge.textContent = open ? "פתוח לרישום" : "סגור";
+  badge.classList.toggle("full", !open);
+}
+$("#siteOpenToggle").onchange = async () => {
+  const cb = $("#siteOpenToggle"), open = cb.checked;
+  const ok = confirm(open
+    ? "לפתוח את אתר ההורים לרישום?"
+    : "לסגור את אתר ההורים? ההורים יראו הודעה שהרישום ייפתח ביום שלישי, 29/12/2026, בלי טופס.");
+  if(!ok){ cb.checked = !open; return; }
+  cb.disabled = true;
+  $("#siteStatus").textContent = open ? "פותח את האתר..." : "סוגר את האתר...";
+  try{
+    const d = await adminPost("setSiteOpen", {open});
+    renderSiteState(d.siteOpen === true);
+    $("#siteStatus").textContent = d.siteOpen
+      ? "אתר ההורים פתוח לרישום ✓"
+      : "אתר ההורים סגור. ההורים רואים את הודעת הפתיחה ✓";
+  }catch(err){
+    cb.checked = !open;
+    cb.disabled = false;
+    $("#siteStatus").textContent = "שגיאה: " + err.message;
   }
 };
 function renderToggles(){
