@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5B2D90">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="רישום גני חב״ד">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>רישום לגנים תשפ״ח | גני חב״ד נתניה</title>
 <style>
 :root{--pink:#B85A9E;--turq:#2BC2D6;--green:#6BBF47;--purple:#5B2D90;--soft:#DCEEF7;--bg:#FAF9FC;--ink:#2b2333;--err:#b00020}
@@ -60,6 +67,44 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
 .closed .when{font-size:22px;font-weight:bold;color:var(--purple)}
 .thanks{text-align:center}.thanks h2{border:0;font-size:26px}
 .thanks .pay-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:15px 26px;border-radius:12px;margin-top:14px}
+/* אפליקציית הורים: מסך בית, תאריכים, שאלות ובוט */
+body{padding-bottom:76px}
+.home-hero{text-align:center}
+.home-hero h2{border:0;font-size:26px;margin-bottom:4px}
+.next-event{background:var(--soft);border:2px solid var(--turq);border-radius:12px;padding:12px;margin:12px 0;font-weight:bold;color:var(--purple)}
+.next-event.remind{background:#fff7d6;border-color:#e6c200;color:var(--ink)}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:640px){.home-actions{grid-template-columns:1fr}}
+.btn-soft{background:#fff;color:var(--purple);border:2px solid var(--purple);width:100%}
+.btn-cal{background:var(--turq);color:#fff;width:100%}
+.event{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eee}
+.event:last-child{border-bottom:0}
+.event .datebox{flex:0 0 76px;text-align:center;background:#f6f1fb;border:2px solid var(--soft);border-radius:12px;padding:8px 4px;color:var(--purple)}
+.event .datebox .d{font-size:24px;font-weight:bold;line-height:1.1}
+.event .datebox .m{font-size:14px;font-weight:bold}
+.event .body{flex:1}
+.event .title{font-weight:bold;font-size:18px;color:var(--purple)}
+.event .when{font-size:15px;color:#444}
+.event .note{font-size:15px;color:#555}
+.event .status{font-size:14px;font-weight:bold}
+.event.past{opacity:.55}
+.event .cal-one{background:#fff;color:var(--purple);border:1.5px solid var(--purple);padding:7px 12px;font-size:14px;border-radius:999px;margin-top:6px}
+details.faq{border-bottom:1px solid #eee;padding:10px 0}
+details.faq:last-child{border-bottom:0}
+details.faq summary{cursor:pointer;font-weight:bold;color:var(--purple);font-size:17px}
+details.faq p{margin:8px 0 2px}
+.chat{border:1.5px solid #e5dcef;border-radius:12px;padding:12px;height:320px;overflow-y:auto;background:var(--bg)}
+.bubble{max-width:88%;padding:10px 13px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
+.bubble.bot{background:#fff;border:1.5px solid var(--soft);margin-inline-end:auto}
+.bubble.me{background:var(--purple);color:#fff;margin-inline-start:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:#fff;color:var(--purple);border:1.5px solid var(--purple);padding:8px 13px;font-size:15px;border-radius:999px}
+.chat-row{display:flex;gap:8px;margin-top:10px}
+.chat-row input{flex:1}
+.chat-row button{background:var(--green);color:#fff}
+.bottom-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:2px solid var(--soft);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:50}
+.bottom-nav button{background:none;color:var(--purple);font-size:15px;padding:8px 10px;border-radius:10px}
+.bottom-nav button.on{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -75,6 +120,45 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
 </header>
 <main>
 
+  <!-- מסך בית של אפליקציית ההורים -->
+  <div id="homeView">
+    <section class="card home-hero" id="homeTop">
+      <h2>ברוכים הבאים לגני חב״ד נתניה</h2>
+      <p>רישום לשנת הלימודים תשפ״ח, תאריכים חשובים, תזכורות ושאלות ותשובות — הכול במקום אחד.</p>
+      <div class="next-event" id="nextEvent">טוען תאריכים...</div>
+      <button type="button" class="btn-start" id="homeRegisterBtn" disabled>בודק...</button>
+      <div class="home-actions">
+        <button type="button" class="btn-cal" id="addAllCalBtn">הוספת כל התזכורות ליומן</button>
+        <button type="button" class="btn-soft hidden" id="installBtn">התקנת האפליקציה בטלפון</button>
+      </div>
+      <p class="hint" id="installHint"></p>
+      <p class="hint">התזכורת באפליקציה תקפוץ כשהאפליקציה נפתחת. לתזכורת בטלפון גם כשהאפליקציה סגורה, הוסיפו את התאריכים ליומן.</p>
+      <button type="button" class="btn-soft" id="notifyBtn">הפעלת תזכורות באפליקציה</button>
+      <p class="hint" id="notifyStatus"></p>
+    </section>
+
+    <section class="card" id="datesCard">
+      <h2>תאריכים חשובים</h2>
+      <div id="eventsList"></div>
+    </section>
+
+    <section class="card" id="faqCard">
+      <h2>שאלות ותשובות</h2>
+      <div id="faqList"></div>
+    </section>
+
+    <section class="card" id="botCard">
+      <h2>שאלו אותנו</h2>
+      <p class="hint">אפשר לשאול על תאריכים, מסמכים, תשלומים, צהרון וגנים. התשובות מהמידע שבאתר ובתקנונים.</p>
+      <div class="chat" id="chatBox" aria-live="polite"></div>
+      <div class="chips" id="chatChips"></div>
+      <div class="chat-row">
+        <input id="chatInput" placeholder="כתבו שאלה..." aria-label="שאלה לבוט">
+        <button type="button" id="chatSend">שליחה</button>
+      </div>
+    </section>
+  </div>
+
   <!-- אתר סגור: מוצג כשהרישום טרם נפתח, בלי טופס -->
   <section class="card closed hidden" id="closedCard">
     <h2>הרישום טרם נפתח</h2>
@@ -84,7 +168,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
   </section>
 
   <!-- דף הקדמה -->
-  <section class="card intro" id="intro">
+  <section class="card intro hidden" id="intro">
     <h2>מידעון וטופס רישום לגני חב״ד נתניה</h2>
     <p><strong>שנת הלימודים תשפ״ח · 2027–2028</strong></p>
     <div class="alert">לתשומת לבכם! גם אם ילדכם מבקר השנה בגן או במעון חב״ד נתניה, עליכם לרשום אותו מחדש לשנת הלימודים הבאה, תשפ״ח.</div>
@@ -121,6 +205,7 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
     </ul>
     <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
     <button type="button" class="btn-start" id="startBtn" disabled>בודק...</button>
+    <button type="button" class="btn-soft" id="backHomeBtn" style="margin-top:10px">חזרה למסך הבית</button>
   </section>
 
   <section class="card thanks hidden" id="thanks"></section>
@@ -273,6 +358,12 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
   </form>
 </main>
 <footer>גני חב״ד נתניה • אגודות מוסדות חב״ד נתניה (ע״ר)<br><a href="https://yair9559.github.io/rishum-ganei-chabad-netanya/admin.html">כניסה לניהול</a></footer>
+<nav class="bottom-nav" id="bottomNav" aria-label="ניווט האפליקציה">
+  <button type="button" data-go="homeTop" class="on">בית</button>
+  <button type="button" data-go="datesCard">תאריכים</button>
+  <button type="button" data-go="faqCard">שאלות ותשובות</button>
+  <button type="button" data-go="botCard">שאלו אותנו</button>
+</nav>
 
 <script>
 // כתובת ה-Web App של Apps Script — תתמלא אחרי פרסום הפרויקט החדש
@@ -648,16 +739,26 @@ function updateFullBox(){
 let siteOpen = null; // null = טרם ידוע
 function applySiteState(){
   const closed = siteOpen === false;
-  $("#closedCard").classList.toggle("hidden", !closed);
+  // מסך הבית של ההורים נשאר פתוח תמיד: תאריכים, שאלות ובוט.
+  // כשהרישום סגור, רק הטופס ודף המידעון חסומים וכפתור הרישום מושבת.
+  $("#closedCard").classList.add("hidden");
   if(closed){
     $("#intro").classList.add("hidden");
     $("#stepsBar").classList.add("hidden");
     form.classList.add("hidden");
+    $("#homeView").classList.remove("hidden");
   }
   const btn = $("#startBtn");
   btn.disabled = siteOpen === null;
   btn.textContent = siteOpen === null ? "בודק..."
     : (hasDraft() ? "להמשך הרישום" : "לרישום");
+  const homeBtn = $("#homeRegisterBtn");
+  if(homeBtn){
+    homeBtn.disabled = siteOpen !== true;
+    homeBtn.textContent = siteOpen === null ? "בודק..."
+      : closed ? "הרישום ייפתח ביום שלישי, 29/12/2026"
+      : (hasDraft() ? "להמשך הרישום" : "לרישום לגן");
+  }
 }
 function hasDraft(){
   try{ return !!localStorage.getItem(DRAFT_KEY); }catch(e){ return false; }
@@ -1032,16 +1133,298 @@ function parentData(p){
     email:val(p+"Email"), occupation:val(p+"Occupation")};
 }
 
+// ===== אפליקציית הורים: תאריכים, תזכורות, שאלות ותשובות ובוט =====
+// התאריכים מהאתר, מהתקנונים ומהודעת העירייה. קישור הרישום בעירייה
+// אינו מופיע במסך הבית, לפי קביעת יאיר: הוא מופיע רק אחרי הרישום ובמייל.
+const PARENT_EVENTS = [
+  {id:"internal-open", date:"2026-12-29", remindDays:0,
+   title:"פתיחת הרישום הפנימי בגני חב״ד",
+   note:"הרישום באתר זה נפתח. גם ילד שכבר מבקר בגן או במעון חב״ד נרשם מחדש לשנת תשפ״ח."},
+  {id:"city-open", date:"2027-01-10", remindDays:7,
+   title:"פתיחת הרישום באתר עיריית נתניה",
+   note:"יש להירשם בשני האתרים במקביל: כאן ובאתר העירייה. הקישור לעירייה יופיע אחרי הרישום כאן ובמייל האישור."},
+  {id:"city-close", date:"2027-01-30", remindDays:2,
+   title:"סגירת הרישום בעיריית נתניה",
+   note:"יום אחרון לרישום בעירייה. מומלץ להשלים את שני הרישומים לפני כן."},
+  {id:"placement", date:"2027-04-01", remindDays:0,
+   title:"תחילת השיבוץ בפועל לגנים",
+   note:"השיבוץ בפועל יחל לאחר תאריך זה. אישור קליטה יישלח למייל."},
+  {id:"after-discount", date:"2027-05-29", remindDays:14,
+   title:"אחרון למחיר צהרון מוזל ומובטח מקום",
+   note:"לנרשמים ומשלמים עד תאריך זה מחיר הצהרון 985 ₪ לחודש במקום 1,085 ₪, והמקום מובטח. שימו לב: התאריך חל בשבת, לכן כדאי להקדים."},
+  {id:"card-update", date:"2027-07-01", remindDays:14,
+   title:"אחרון לעדכון כרטיס אשראי ועדכון המזכירות",
+   note:"עד תאריך זה אפשר לעדכן במזכירות כרטיס אשראי אחר לתשלומים השנתיים, וגם לעדכן אם הילד טרם נגמל."},
+  {id:"school-open", date:"2027-09-01", remindDays:7,
+   title:"פתיחת שנת הלימודים תשפ״ח",
+   note:"יום ראשון בגנים. בהצלחה רבה!"},
+  {id:"after-open", date:"2027-09-05", remindDays:7,
+   title:"תחילת הצהרון לגילאי 3–4",
+   note:"הצהרון לגילאי שלוש וארבע מתחיל בתאריך זה, לפי תקנון הצהרון."}
+];
+const PARENT_FAQ = [
+  {q:"מתי נפתח הרישום?", a:"הרישום הפנימי בגני חב״ד נפתח ביום שלישי, 29/12/2026. הרישום באתר עיריית נתניה מתקיים מ־10/01/2027 עד 30/01/2027. יש להירשם בשני האתרים במקביל."},
+  {q:"הילד כבר בגן או במעון חב״ד. צריך להירשם שוב?", a:"כן. גם אם הילד מבקר השנה בגן או במעון חב״ד נתניה, יש לרשום אותו מחדש לשנת הלימודים תשפ״ח."},
+  {q:"אילו גילאים נרשמים?", a:"גיל 5: נולדו בין 01.01.2022 ל־31.12.2022. גיל 4: נולדו בין 01.01.2023 ל־31.12.2023. גיל 3: נולדו בין 01.01.2024 ל־31.12.2024. הגיל מחושב אוטומטית בטופס לפי תאריך הלידה."},
+  {q:"אילו מסמכים צריך?", a:"רק צילום תעודת זהות של האב או האם כולל ספח פתוח וקריא, שבו רשומים כל הילדים וכתובת מעודכנת. נספח ד׳ יישלח אליכם במייל לאחר הרישום כאן, כדי להעלותו לאתר העירייה."},
+  {q:"כמה משלמים ברישום?", a:"מקדמה 200 ₪ ועמלת גבייה 2.5 ₪, סך הכול 202.5 ₪. מי שנרשם גם לצהרון מוסיף מקדמת צהרון 250 ₪, סך הכול 452.5 ₪. בגן ואהבת אין מקדמת גן; עם צהרון משלמים מקדמת צהרון בלבד, 252.5 ₪. קישור התשלום מופיע אחרי שליחת הטופס ובמייל האישור."},
+  {q:"כמה עולה הצהרון?", a:"1,085 ₪ לחודש, ובגן ואהבת 1,163 ₪ לחודש. לנרשמים ומשלמים עד 29/05/2027 המחיר המוזל 985 ₪ לחודש והמקום מובטח. סבסוד הצהרון ניתן על ידי המדינה לאמהות עובדות, לפי התנאים שיפורסמו."},
+  {q:"מהם התשלומים השנתיים לגן?", a:"לבנים מלמד 140 ₪ לחודש. בגני מוכש״ר סל תרבות וחוגים 100 ₪ לחודש. בגן השמחה שמירה 35 ₪ לחודש. החישוב השנתי לפי 10 חודשים, והסיכום המדויק מופיע בטופס לפני השליחה. בגן ואהבת אין מלמד."},
+  {q:"בחירת הגן מבטיחה מקום?", a:"לא. בחירת הגן היא בקשה בלבד ואינה על בסיס כל הקודם זוכה. אם הגן מלא, אפשר להישאר ברשימת המתנה ולבחור אופציה שנייה. השיבוץ בפועל יחל לאחר 01/04/2027 ואישור קליטה יישלח למייל."},
+  {q:"איך נרשמים?", a:"לוחצים על כפתור הרישום במסך הבית, קוראים את המידעון וממלאים את הטופס בשלבים: פרטי הילד, בחירת גן, פרטי הורים, בריאות, מסמכים, הצהרה וחתימה וסיכום תשלום. הטיוטה נשמרת בטלפון, ואפשר להמשיך מאותו מקום."},
+  {q:"איפה קישור הרישום בעירייה?", a:"הקישור מופיע במסך האישור אחרי הרישום כאן וגם במייל האישור. הרישום בעירייה פתוח מ־10/01/2027 עד 30/01/2027, ויש להשלים אותו בנוסף לרישום כאן."},
+  {q:"אפשר לבטל רישום לצהרון?", a:"לפי תקנון הצהרון אפשר לבטל עד חודש אפריל 2027 כולל, בהודעה בכתב לפחות שבועיים מראש. מחודש מאי לא ניתן לבטל."},
+  {q:"איך מעדכנים כרטיס אשראי?", a:"שאר התשלומים השנתיים ייגבו מכרטיס האשראי שהוזן בתשלום המקדמה. אם רוצים לשלם בכרטיס אחר, מעדכנים את המזכירות עד 01/07/2027."}
+];
+function parseDateOnly(iso){ const p = iso.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function todayOnly(){ const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function daysUntil(iso){ return Math.round((parseDateOnly(iso) - todayOnly()) / 86400000); }
+function fmtDate(iso){ const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+function weekdayName(iso){
+  try{ return new Intl.DateTimeFormat("he-IL",{weekday:"long"}).format(parseDateOnly(iso)); }
+  catch(e){ return ""; }
+}
+function inDaysText(days){
+  if(days < 0) return "עבר";
+  if(days === 0) return "היום";
+  if(days === 1) return "מחר";
+  if(days === 2) return "בעוד יומיים";
+  return "בעוד " + days + " ימים";
+}
+function renderParentEvents(){
+  const list = $("#eventsList");
+  if(!list) return;
+  list.innerHTML = PARENT_EVENTS.map(ev => {
+    const days = daysUntil(ev.date);
+    const monthName = new Intl.DateTimeFormat("he-IL",{month:"short"}).format(parseDateOnly(ev.date));
+    return `<div class="event${days < 0 ? " past" : ""}">
+      <div class="datebox"><div class="d">${Number(ev.date.slice(8,10))}</div><div class="m">${monthName}</div></div>
+      <div class="body">
+        <div class="title">${ev.title}</div>
+        <div class="when">${weekdayName(ev.date)}, ${fmtDate(ev.date)} · ${hebrewDate(ev.date)}</div>
+        <div class="note">${ev.note}</div>
+        <div class="status">${inDaysText(days)}${ev.remindDays ? ` · תזכורת ${ev.remindDays === 2 ? "יומיים" : ev.remindDays + " ימים"} לפני` : ""}</div>
+        <button type="button" class="cal-one" data-cal="${ev.id}">הוספה ליומן</button>
+      </div></div>`;
+  }).join("");
+  list.querySelectorAll("[data-cal]").forEach(b => {
+    b.onclick = () => downloadIcs([PARENT_EVENTS.find(e => e.id === b.dataset.cal)]);
+  });
+  renderNextEvent();
+}
+function renderNextEvent(){
+  const box = $("#nextEvent");
+  if(!box) return;
+  const upcoming = PARENT_EVENTS.filter(ev => daysUntil(ev.date) >= 0);
+  if(!upcoming.length){ box.textContent = "שנת הלימודים תשפ״ח החלה. בהצלחה רבה!"; return; }
+  const ev = upcoming[0], days = daysUntil(ev.date);
+  const reminding = ev.remindDays > 0 && days <= ev.remindDays;
+  box.classList.toggle("remind", reminding);
+  box.textContent = (reminding ? "תזכורת: " : "הקרוב: ") + ev.title + " — " +
+    weekdayName(ev.date) + ", " + fmtDate(ev.date) + " (" + hebrewDate(ev.date) + "), " + inDaysText(days) + ".";
+}
+function icsEscape(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function downloadIcs(events){
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ganei Chabad Netanya//Parents App//HE","CALSCALE:GREGORIAN"];
+  events.filter(Boolean).forEach(ev => {
+    const start = ev.date.replace(/-/g,"");
+    const endDate = parseDateOnly(ev.date); endDate.setDate(endDate.getDate()+1);
+    const end = endDate.getFullYear() + String(endDate.getMonth()+1).padStart(2,"0") + String(endDate.getDate()).padStart(2,"0");
+    lines.push("BEGIN:VEVENT","UID:" + ev.id + "-tashpach@ganei-chabad-netanya",
+      "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + start, "DTEND;VALUE=DATE:" + end,
+      "SUMMARY:" + icsEscape("גני חב״ד נתניה: " + ev.title),
+      "DESCRIPTION:" + icsEscape(ev.note));
+    if(ev.remindDays > 0)
+      lines.push("BEGIN:VALARM","TRIGGER:-P" + ev.remindDays + "D","ACTION:DISPLAY",
+        "DESCRIPTION:" + icsEscape("תזכורת: " + ev.title),"END:VALARM");
+    lines.push("BEGIN:VALARM","TRIGGER:PT8H","ACTION:DISPLAY",
+      "DESCRIPTION:" + icsEscape(ev.title + " — היום"),"END:VALARM","END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/calendar;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = events.length > 1 ? "תזכורות-רישום-גני-חבד-תשפח.ics" : "תזכורת-רישום-גני-חבד.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function checkParentReminders(){
+  let seen = {};
+  try{ seen = JSON.parse(localStorage.getItem("rishum-parent-reminders") || "{}"); }catch(e){}
+  let changed = false;
+  PARENT_EVENTS.forEach(ev => {
+    const days = daysUntil(ev.date);
+    const due = days >= 0 && days <= Math.max(ev.remindDays, 0);
+    if(due && !seen[ev.id]){
+      seen[ev.id] = true; changed = true;
+      if("Notification" in window && Notification.permission === "granted"){
+        try{ new Notification("גני חב״ד נתניה", {body: ev.title + " — " + fmtDate(ev.date) + ", " + inDaysText(days) + ".", icon:"icon-192.png"}); }catch(e){}
+      }
+    }
+  });
+  if(changed){ try{ localStorage.setItem("rishum-parent-reminders", JSON.stringify(seen)); }catch(e){} }
+}
+function renderFaq(){
+  const list = $("#faqList");
+  if(!list) return;
+  list.innerHTML = PARENT_FAQ.map(item =>
+    `<details class="faq"><summary>${item.q}</summary><p>${item.a}</p></details>`).join("");
+}
+// בוט מידע מקומי: עונה מהאתר ומהתקנונים בלבד, בלי שרת ובלי לשלוח שאלות החוצה.
+const BOT_TOPICS = [
+  {keys:["עירייה","עיריית","עירוני"], a:"הרישום באתר עיריית נתניה פתוח מ־10/01/2027 עד 30/01/2027. יש להירשם בשני האתרים במקביל. הקישור לעירייה יופיע במסך האישור אחרי הרישום כאן וגם במייל האישור."},
+  {keys:["מתי נפתח","פתיחה","נפתח הרישום","מתחיל הרישום"], a:"הרישום הפנימי בגני חב״ד נפתח ביום שלישי, 29/12/2026. הרישום בעירייה מ־10/01/2027 עד 30/01/2027."},
+  {keys:["נסגר","סגירה","אחרון לרישום","עד מתי"], a:"הרישום בעיריית נתניה נסגר ב־30/01/2027. תזכורת תקפוץ באפליקציה יומיים לפני, ב־28/01/2027. מומלץ להשלים את שני הרישומים מוקדם."},
+  {keys:["מסמך","מסמכים","תעודת זהות","ספח","נספח"], a:"צריך רק צילום תעודת זהות של האב או האם כולל ספח פתוח וקריא. נספח ד׳ יישלח אליכם במייל לאחר הרישום כאן, כדי להעלותו לאתר העירייה."},
+  {keys:["מקדמה","כמה משלמים","תשלום ראשון"], a:"מקדמה 200 ₪ ועמלת גבייה 2.5 ₪, סך הכול 202.5 ₪. עם צהרון סך הכול 452.5 ₪. בגן ואהבת אין מקדמת גן; עם צהרון 252.5 ₪. קישור התשלום מופיע אחרי שליחת הטופס ובמייל."},
+  {keys:["צהרון מוזל","מוזל","985"], a:"לנרשמים לצהרון ומשלמים עד 29/05/2027 המחיר 985 ₪ לחודש במקום 1,085 ₪, והמקום מובטח. התאריך חל בשבת, לכן כדאי להקדים."},
+  {keys:["צהרון","אחר הצהריים"], a:"הצהרון עולה 1,085 ₪ לחודש, ובגן ואהבת 1,163 ₪ לחודש. מקדמת הצהרון 250 ₪. סבסוד ניתן על ידי המדינה לאמהות עובדות לפי התנאים שיפורסמו. הצהרון לגילאי 3–4 מתחיל ב־05/09/2027."},
+  {keys:["מלמד","סל תרבות","חוגים","שמירה"], a:"לבנים מלמד 140 ₪ לחודש. בגני מוכש״ר סל תרבות וחוגים 100 ₪ לחודש. בגן השמחה שמירה 35 ₪ לחודש. החישוב השנתי לפי 10 חודשים. בגן ואהבת אין מלמד."},
+  {keys:["כרטיס","אשראי"], a:"שאר התשלומים השנתיים ייגבו מכרטיס האשראי שהוזן בתשלום המקדמה. לכרטיס אחר מעדכנים את המזכירות עד 01/07/2027."},
+  {keys:["שיבוץ","מקום מובטח","התקבל","קבלה"], a:"בחירת הגן היא בקשה בלבד ואינה כל הקודם זוכה. אם הגן מלא, אפשר רשימת המתנה ואופציה שנייה. השיבוץ בפועל יחל לאחר 01/04/2027 ואישור קליטה יישלח למייל."},
+  {keys:["גיל","גילאים","נולד","זכאי"], a:"גיל 5: נולדו ב־2022. גיל 4: נולדו ב־2023. גיל 3: נולדו ב־2024. בטופס הגיל מחושב אוטומטית ומוצגים רק גנים מתאימים לגיל ולמין הילד."},
+  {keys:["כבר בגן","מעון","שוב","מחדש"], a:"כן, גם ילד שמבקר השנה בגן או במעון חב״ד נתניה נרשם מחדש לשנת תשפ״ח."},
+  {keys:["ביטול","לבטל"], a:"ביטול רישום לצהרון אפשרי עד חודש אפריל 2027 כולל, בהודעה בכתב לפחות שבועיים מראש. מחודש מאי לא ניתן לבטל, לפי תקנון הצהרון."},
+  {keys:["נגמל","גמילה","חיתול"], a:"אם הילד טרם נגמל, יש לעדכן את המזכירות עד 01/07/2027."},
+  {keys:["פתיחת שנה","מתחילה השנה","יום ראשון"], a:"שנת הלימודים תשפ״ח נפתחת ב־01/09/2027. הצהרון לגילאי 3–4 מתחיל ב־05/09/2027."},
+  {keys:["תקנון"], a:"תקנון הגן ותקנון הצהרון מופיעים בשלב ההצהרה בטופס, ויש לאשר אותם לפני השליחה. לגן ואהבת תקנון נפרד שמתחלף אוטומטית בבחירת הגן."},
+  {keys:["איך נרשמים","להירשם","טופס"], a:"לוחצים על כפתור הרישום במסך הבית וממלאים את הטופס בשלבים. הטיוטה נשמרת בטלפון. בסוף מתקבל אישור למייל, עם קישור תשלום מקדמה וקישור לרישום בעירייה."},
+  {keys:["מייל","אישור"], a:"בתום הרישום נשלח אישור לכתובת המייל שהוזנה בטופס. נספח ד׳ יישלח במייל לאחר הרישום, להעלאה לאתר העירייה."},
+  {keys:["עיר אחרת","לא מנתניה","גר מחוץ"], a:"אפשר להירשם גם אם גרים בעיר אחרת, אבל בטופס תתבקשו לאשר שיהיה צורך באישור מהעירייה."},
+  {keys:["תאריך","תאריכים","לוח"], a:"התאריכים החשובים מופיעים במסך הבית תחת \"תאריכים חשובים\", ואפשר להוסיף אותם ליומן הטלפון בלחיצה אחת."}
+];
+function botNormalize(s){
+  return String(s || "").toLowerCase().replace(/[״"׳'.,?!:;()\-–—]/g," ").replace(/\s+/g," ").trim();
+}
+function botAnswer(question){
+  const q = botNormalize(question);
+  if(!q) return "כתבו שאלה, למשל: מתי נפתח הרישום בעירייה?";
+  const garden = GARDENS.find(g => q.includes(botNormalize(g.name)));
+  if(garden && (q.includes("גן") || q.includes("כתובת") || q.includes("איפה") || q.includes("גננת")))
+    return "גן " + garden.name + " (סמל " + garden.symbol + "), " + garden.address + " נתניה. " +
+      garden.gender + ", גילאי " + garden.ages.join("–") + ". הגננת בתשפ״ז: " + garden.teacher + ".";
+  if(q.includes("רשימת הגנים") || q.includes("אילו גנים") || q.includes("כל הגנים"))
+    return "הגנים:\n" + GARDENS.map(g => "• " + g.name + " — " + g.address + " (" + g.gender + ", גילאי " + g.ages.join("–") + ")").join("\n");
+  let best = null, bestScore = 0;
+  BOT_TOPICS.forEach(topic => {
+    let score = 0;
+    topic.keys.forEach(k => { if(q.includes(botNormalize(k))) score += 10 + k.length; });
+    if(score > bestScore){ bestScore = score; best = topic; }
+  });
+  if(best) return best.a;
+  const faq = PARENT_FAQ.find(item => botNormalize(item.q).split(" ").some(w => w.length > 3 && q.includes(w)));
+  if(faq) return faq.a;
+  return "לא מצאתי תשובה מדויקת. אפשר לשאול על תאריכים, מסמכים, מקדמה, צהרון, שיבוץ או גן מסוים, או לפנות למזכירות במייל ganechabad@gmail.com.";
+}
+function addBubble(text, who){
+  const box = $("#chatBox");
+  const div = document.createElement("div");
+  div.className = "bubble " + who;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function askBot(text){
+  const q = String(text || "").trim();
+  if(!q) return;
+  addBubble(q, "me");
+  setTimeout(() => addBubble(botAnswer(q), "bot"), 250);
+}
+function initParentApp(){
+  renderParentEvents();
+  renderFaq();
+  checkParentReminders();
+  addBubble("שלום וברכה! אפשר לשאול אותי על הרישום לגני חב״ד נתניה תשפ״ח.", "bot");
+  const chips = ["מתי נפתח הרישום?","אילו מסמכים צריך?","כמה עולה הצהרון?","רשימת הגנים"];
+  $("#chatChips").innerHTML = chips.map(c => `<button type="button">${c}</button>`).join("");
+  $("#chatChips").querySelectorAll("button").forEach(b => { b.onclick = () => askBot(b.textContent); });
+  $("#chatSend").onclick = () => { askBot($("#chatInput").value); $("#chatInput").value = ""; };
+  $("#chatInput").addEventListener("keydown", e => {
+    if(e.key === "Enter"){ e.preventDefault(); $("#chatSend").click(); }
+  });
+  $("#addAllCalBtn").onclick = () => downloadIcs(PARENT_EVENTS);
+  $("#homeRegisterBtn").onclick = () => {
+    if(siteOpen !== true) return;
+    $("#homeView").classList.add("hidden");
+    $("#intro").classList.remove("hidden");
+    window.scrollTo({top:0, behavior:"smooth"});
+  };
+  $("#backHomeBtn").onclick = () => {
+    $("#intro").classList.add("hidden");
+    $("#homeView").classList.remove("hidden");
+    window.scrollTo({top:0, behavior:"smooth"});
+  };
+  $("#bottomNav").querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      // חזרה הביתה גם באמצע הטופס: הטיוטה נשמרת ואפשר להמשיך מאותו מקום.
+      $("#intro").classList.add("hidden");
+      $("#stepsBar").classList.add("hidden");
+      form.classList.add("hidden");
+      $("#homeView").classList.remove("hidden");
+      $("#bottomNav").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      const target = document.getElementById(b.dataset.go);
+      if(target && !$("#homeView").classList.contains("hidden"))
+        target.scrollIntoView({behavior:"smooth", block:"start"});
+      else window.scrollTo({top:0, behavior:"smooth"});
+    };
+  });
+  const notifyBtn = $("#notifyBtn"), notifyStatus = $("#notifyStatus");
+  function refreshNotify(){
+    if(!("Notification" in window)){
+      notifyBtn.disabled = true;
+      notifyStatus.textContent = "הדפדפן הזה לא תומך בתזכורות. אפשר להוסיף את התאריכים ליומן.";
+    }else if(Notification.permission === "granted"){
+      notifyBtn.disabled = true;
+      notifyStatus.textContent = "התזכורות באפליקציה פעילות.";
+    }else if(Notification.permission === "denied"){
+      notifyStatus.textContent = "התזכורות חסומות בהגדרות הדפדפן. אפשר להוסיף את התאריכים ליומן.";
+    }
+  }
+  notifyBtn.onclick = async () => {
+    try{ await Notification.requestPermission(); }catch(e){}
+    refreshNotify(); checkParentReminders(); renderNextEvent();
+  };
+  refreshNotify();
+  // התקנה כאפליקציה
+  let installPrompt = null;
+  const installBtn = $("#installBtn"), installHint = $("#installHint");
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); installPrompt = e;
+    if(!standalone) installBtn.classList.remove("hidden");
+  });
+  installBtn.onclick = async () => {
+    if(!installPrompt) return;
+    installPrompt.prompt();
+    try{ await installPrompt.userChoice; }catch(e){}
+    installPrompt = null; installBtn.classList.add("hidden");
+  };
+  if(standalone){
+    installHint.textContent = "האפליקציה מותקנת בטלפון.";
+  }else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    installHint.textContent = "להתקנה באייפון: לחצו על כפתור השיתוף בדפדפן ובחרו \"הוספה למסך הבית\".";
+  }else{
+    installHint.textContent = "להתקנה: פתחו את תפריט הדפדפן ובחרו \"התקנת האפליקציה\" או \"הוספה למסך הבית\".";
+  }
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+}
+
+initParentApp();
 loadDraft();
 updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
 renderSteps();
 applySiteState();
 loadFullGardens();
 $("#startBtn").onclick = () => {
+  $("#homeView").classList.add("hidden");
   $("#intro").classList.add("hidden");
   $("#stepsBar").classList.remove("hidden");
   form.classList.remove("hidden");
   renderSteps();
+  window.scrollTo({top:0, behavior:"smooth"});
 };
 </script>
 </body>
