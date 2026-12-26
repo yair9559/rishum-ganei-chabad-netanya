@@ -24,6 +24,7 @@ button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:
 .b4{background:var(--turq);color:#fff;padding:8px 12px;font-size:14px;white-space:nowrap}
 .b4:disabled{opacity:.5;cursor:wait}
 .hidden{display:none!important}
+.password-wrap{display:flex;gap:8px;align-items:stretch}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}
 .tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
 @media(max-width:800px){.tools{grid-template-columns:1fr 1fr}}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -80,7 +81,10 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
   <section class="card" id="gate">
     <h2>כניסת מנהל</h2>
     <label>סיסמה</label>
-    <input type="password" id="password" autocomplete="current-password">
+    <div class="password-wrap">
+      <input type="password" id="password" autocomplete="current-password">
+      <button class="b3" id="togglePasswordBtn" type="button" aria-pressed="false">הצגה</button>
+    </div>
     <div id="gateErr" class="err" style="margin:8px 0"></div>
     <button class="b1" id="enterBtn" style="width:100%">כניסה</button>
   </section>
@@ -566,6 +570,13 @@ $("#enterBtn").onclick = async () => {
     $("#gate").classList.add("hidden");
     $("#app").classList.remove("hidden");
   }catch(err){ $("#gateErr").textContent = err.message; }
+};
+$("#togglePasswordBtn").onclick = () => {
+  const input = $("#password"), show = input.type === "password";
+  input.type = show ? "text" : "password";
+  $("#togglePasswordBtn").textContent = show ? "הסתרה" : "הצגה";
+  $("#togglePasswordBtn").setAttribute("aria-pressed", String(show));
+  input.focus();
 };
 $("#password").addEventListener("keydown", e => { if(e.key === "Enter") $("#enterBtn").click(); });
 </script>
