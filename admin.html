@@ -203,6 +203,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let password = "", rows = [], fullGardens = new Set(), autoFull = new Set(), gardenCounts = {};
 let editingId = "";
+$("#togglePasswordBtn").onclick = () => {
+  const input = $("#password"), show = input.type === "password";
+  input.type = show ? "text" : "password";
+  $("#togglePasswordBtn").textContent = show ? "הסתרה" : "הצגה";
+  $("#togglePasswordBtn").setAttribute("aria-pressed", String(show));
+  input.focus();
+};
 
 async function adminPost(action, extra = {}){
   if(!SCRIPT_URL) throw new Error("האתר עדיין לא מחובר לשרת (חסרה כתובת Apps Script).");
@@ -570,13 +577,6 @@ $("#enterBtn").onclick = async () => {
     $("#gate").classList.add("hidden");
     $("#app").classList.remove("hidden");
   }catch(err){ $("#gateErr").textContent = err.message; }
-};
-$("#togglePasswordBtn").onclick = () => {
-  const input = $("#password"), show = input.type === "password";
-  input.type = show ? "text" : "password";
-  $("#togglePasswordBtn").textContent = show ? "הסתרה" : "הצגה";
-  $("#togglePasswordBtn").setAttribute("aria-pressed", String(show));
-  input.focus();
 };
 $("#password").addEventListener("keydown", e => { if(e.key === "Enter") $("#enterBtn").click(); });
 </script>
