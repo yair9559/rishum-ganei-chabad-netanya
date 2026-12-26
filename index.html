@@ -111,8 +111,6 @@ body{background:linear-gradient(180deg,#fdf2f8,#FAF9FC 320px)}
 header{border-bottom:0;background:transparent}
 .hero-img{width:100%;max-height:420px;object-fit:cover;object-position:top;border-radius:18px;margin:10px 0}
 .hero-cap{font-size:24px;font-weight:bold;color:var(--pink)}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.gallery img{width:100%;height:190px;object-fit:cover;object-position:top;border-radius:14px}
 .lang-row{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .lang-row button{background:#fff;color:var(--purple);border:2px solid var(--purple);padding:8px 18px;border-radius:999px;font-size:15px}
 .lang-row button.on{background:var(--purple);color:#fff}
@@ -120,10 +118,10 @@ header{border-bottom:0;background:transparent}
 #journeyCard{background:linear-gradient(180deg,#efe9f7,#e6f0fa);border:0;box-shadow:none}
 #journeyCard h2{border:0;text-align:center;font-size:24px;margin-bottom:2px}
 .journey-sub{text-align:center;color:#555;margin:0 0 16px}
-.journey-step{display:flex;background:#fff;border-radius:22px;overflow:hidden;margin:0 0 18px;box-shadow:0 4px 16px rgba(91,45,144,.10);text-align:right}
-.journey-media{position:relative;flex:0 0 38%;min-height:230px}
-.journey-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.journey-num{position:absolute;top:14px;inset-inline-start:14px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
+.journey-step{display:flex;direction:rtl;background:#fff;border-radius:22px;overflow:hidden;margin:0 0 18px;box-shadow:0 4px 16px rgba(91,45,144,.10);text-align:right}
+.journey-media{position:relative;flex:0 0 38%;min-height:230px;background:linear-gradient(180deg,#fdf2f8,#e6f0fa)}
+.journey-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.journey-num{position:absolute;top:14px;inset-inline-start:14px;width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
 .journey-step.done .journey-num{background:var(--green);color:#fff}
 .journey-step.done .journey-media img{filter:saturate(.55)}
 .journey-body{flex:1;padding:20px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -136,6 +134,15 @@ header{border-bottom:0;background:transparent}
 .journey-check input{width:auto;transform:scale(1.4)}
 html[dir=ltr] .journey-step{text-align:left}
 @media(max-width:520px){.journey-media{flex-basis:34%;min-height:210px}.journey-title{font-size:19px}.journey-body{padding:16px 14px}}
+/* פנו אלינו: אותה שפה חזותית — תמונה מימין, טקסט לצידה */
+.contact-row{display:flex;direction:rtl;align-items:stretch;background:#fff;border:1px solid #e5dcef;border-radius:18px;overflow:hidden;margin:0 0 12px;text-decoration:none;color:var(--ink);box-shadow:0 2px 10px rgba(91,45,144,.06)}
+.contact-row img{flex:0 0 92px;width:92px;object-fit:cover;object-position:top}
+.contact-body{flex:1;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:right}
+.contact-label{font-weight:bold;font-size:18px;color:var(--purple)}
+.contact-value{font-size:17px;color:var(--ink);direction:ltr;text-align:right;word-break:break-all}
+html[dir=ltr] .contact-body{direction:ltr;text-align:left}
+html[dir=ltr] .contact-value{text-align:left}
+@media(max-width:520px){.contact-row img{flex-basis:72px;width:72px}}
 /* דברי הרבי בראש אפליקציית ההורים */
 .rebbe-card{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#fff,#f6f1fb);border:2px solid var(--soft)}
 .rebbe-card img{flex:0 0 190px;width:190px;max-width:42vw;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:16px}
@@ -178,7 +185,7 @@ html[dir=ltr] .journey-step{text-align:left}
       <p class="hint" id="installHint"></p>
       <p class="hint">התזכורת באפליקציה תקפוץ כשהאפליקציה נפתחת. לתזכורת בטלפון גם כשהאפליקציה סגורה, הוסיפו את התאריכים ליומן.</p>
       <button type="button" class="btn-soft" id="notifyBtn">הפעלת תזכורות באפליקציה</button>
-      <p class="hint" id="notifyStatus"></p><div class="gallery"><img src="hero-girl.jpg" alt="ילדה בגן חב״ד"><img src="hero-boat.jpg" alt="ילדה בגן חב״ד"><img src="hero-lego.jpg" alt="ילד בגן חב״ד"><img src="hero-boy.jpg" alt="ילד בגן חב״ד"></div>
+      <p class="hint" id="notifyStatus"></p>
     </section>
 
     <section class="card" id="journeyCard">
@@ -206,6 +213,26 @@ html[dir=ltr] .journey-step{text-align:left}
         <input id="chatInput" placeholder="כתבו שאלה..." aria-label="שאלה לבוט">
         <button type="button" id="chatSend">שליחה</button>
       </div>
+    </section>
+
+    <section class="card" id="contactCard">
+      <h2 id="contactTitle">פנו אלינו</h2>
+      <a class="contact-row" href="mailto:yair9559@gmail.com">
+        <img src="hero-boy.jpg" alt="">
+        <span class="contact-body"><span class="contact-label" id="contactManagerMail">מייל המנהל</span><span class="contact-value">yair9559@gmail.com</span></span>
+      </a>
+      <a class="contact-row" href="mailto:ganechabad@gmail.com">
+        <img src="hero-girl.jpg" alt="">
+        <span class="contact-body"><span class="contact-label" id="contactSecretariatMail">מייל המזכירות</span><span class="contact-value">ganechabad@gmail.com</span></span>
+      </a>
+      <a class="contact-row" href="tel:+97297706041">
+        <img src="hero-boat.jpg" alt="">
+        <span class="contact-body"><span class="contact-label" id="contactManagerPhone">טלפון המנהל</span><span class="contact-value">09-7706041</span></span>
+      </a>
+      <a class="contact-row" href="https://wa.me/97297706031" target="_blank" rel="noopener">
+        <img src="hero-lego.jpg" alt="">
+        <span class="contact-body"><span class="contact-label" id="contactWhatsapp">וואטסאפ</span><span class="contact-value">09-7706031</span></span>
+      </a>
     </section>
   </div>
 
@@ -1537,8 +1564,8 @@ $("#startBtn").onclick = () => {
       });
     });
   }
-  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',heroCap:'C’est ainsi quand on aime',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.'};
-  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',heroCap:'ככה זה כשאוהבים',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.'};
+  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',heroCap:'C’est ainsi quand on aime',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.',contactTitle:'Contactez-nous',contactManagerMail:'E-mail du directeur',contactSecretariatMail:'E-mail du secrétariat',contactManagerPhone:'Téléphone du directeur',contactWhatsapp:'WhatsApp'};
+  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',heroCap:'ככה זה כשאוהבים',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.',contactTitle:'פנו אלינו',contactManagerMail:'מייל המנהל',contactSecretariatMail:'מייל המזכירות',contactManagerPhone:'טלפון המנהל',contactWhatsapp:'וואטסאפ'};
   function setLang(l){
     lang=l; localStorage.setItem('rishumLang',l);
     document.documentElement.lang=l==='fr'?'fr':'he';
