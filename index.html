@@ -116,16 +116,26 @@ header{border-bottom:0;background:transparent}
 .lang-row{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .lang-row button{background:#fff;color:var(--purple);border:2px solid var(--purple);padding:8px 18px;border-radius:999px;font-size:15px}
 .lang-row button.on{background:var(--purple);color:#fff}
-.journey-step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #eee;text-align:right}
-.journey-step:last-child{border-bottom:0}
-.journey-num{flex:0 0 44px;height:44px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
-.journey-step.done .journey-num{background:var(--green)}
-.journey-body{flex:1}
-.journey-title{font-weight:bold;font-size:18px;color:var(--purple)}
-.journey-note{font-size:15px;color:#555}
-.journey-check{display:flex;gap:8px;align-items:center;font-weight:bold;color:var(--purple);margin-top:6px}
+/* כרטיסי צעדים בסגנון הדוגמה: תמונה בצד, מספר, תג תאריך, כותרת, הסבר וכפתור */
+#journeyCard{background:linear-gradient(180deg,#efe9f7,#e6f0fa);border:0;box-shadow:none}
+#journeyCard h2{border:0;text-align:center;font-size:24px;margin-bottom:2px}
+.journey-sub{text-align:center;color:#555;margin:0 0 16px}
+.journey-step{display:flex;background:#fff;border-radius:22px;overflow:hidden;margin:0 0 18px;box-shadow:0 4px 16px rgba(91,45,144,.10);text-align:right}
+.journey-media{position:relative;flex:0 0 38%;min-height:230px}
+.journey-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.journey-num{position:absolute;top:14px;inset-inline-start:14px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
+.journey-step.done .journey-num{background:var(--green);color:#fff}
+.journey-step.done .journey-media img{filter:saturate(.55)}
+.journey-body{flex:1;padding:20px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.journey-tag{background:#efe9f7;color:var(--purple);font-weight:bold;font-size:14px;padding:5px 14px;border-radius:999px}
+.journey-tag.soon{background:#e9f7e2;color:#3d7a24}
+.journey-title{font-weight:bold;font-size:21px;color:var(--ink);line-height:1.3}
+.journey-note{font-size:16px;color:#555}
+.journey-btn{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:11px 22px;font-size:16px;margin-top:auto}
+.journey-check{display:flex;gap:8px;align-items:center;font-weight:bold;color:var(--purple)}
 .journey-check input{width:auto;transform:scale(1.4)}
 html[dir=ltr] .journey-step{text-align:left}
+@media(max-width:520px){.journey-media{flex-basis:34%;min-height:210px}.journey-title{font-size:19px}.journey-body{padding:16px 14px}}
 /* דברי הרבי בראש אפליקציית ההורים */
 .rebbe-card{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#fff,#f6f1fb);border:2px solid var(--soft)}
 .rebbe-card img{flex:0 0 190px;width:190px;max-width:42vw;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:16px}
@@ -172,7 +182,8 @@ html[dir=ltr] .journey-step{text-align:left}
     </section>
 
     <section class="card" id="journeyCard">
-      <h2 id="journeyTitle">הצעדים שלכם</h2>
+      <h2 id="journeyTitle">שבעה צעדים לרישום לגנים</h2>
+      <p class="journey-sub" id="journeySub">שניים היום, והשאר ביום הרישום ואחריו.</p>
       <div id="journeyList"></div>
     </section>
 
@@ -1436,7 +1447,13 @@ function initParentApp(){
   installBtn.onclick = async () => {
     if(!installPrompt) return;
     installPrompt.prompt();
-    try{ await installPrompt.userChoice; }catch(e){}
+    try{ const choice = await installPrompt.userChoice;
+      if(choice && choice.outcome === "accepted"){
+        try{ const j = JSON.parse(localStorage.getItem('rishumJourney')||'{}'); j.install = true;
+          localStorage.setItem('rishumJourney', JSON.stringify(j)); }catch(e){}
+        if(window.__renderJourney) window.__renderJourney();
+      }
+    }catch(e){}
     installPrompt = null; installBtn.classList.add("hidden");
   };
   if(standalone){
@@ -1471,27 +1488,48 @@ $("#startBtn").onclick = () => {
 // ===== שיפור: צעדים ובוצע, צרפתית עם כתיבה בעברית =====
 (function(){
   var JOURNEY=[
-    {id:'open',he:['צעד ראשון: פתיחת הרישום הפנימי','יום שלישי, 29/12/2026. נרשמים כאן באפליקציה.'],fr:['Première étape : ouverture des inscriptions','Mardi 29/12/2026. Inscription ici, dans l’application.']},
-    {id:'form',he:['צעד שני: מילוי טופס הרישום','פרטי הילד, בחירת גן, פרטי הורים, בריאות, מסמכים וחתימה.'],fr:['Deuxième étape : remplir le formulaire','Enfant, choix du jardin, parents, santé, documents et signature.']},
-    {id:'pay',he:['צעד שלישי: תשלום מקדמה','אחרי השליחה מתקבל קישור תשלום במייל ובמסך התודה.'],fr:['Troisième étape : payer l’avance','Après l’envoi, un lien de paiement arrive par e-mail.']},
-    {id:'city',he:['צעד רביעי: רישום בעירייה','10–30/01/2027, באתר העירייה במקביל. הקישור מגיע אחרי הרישום ובמייל.'],fr:['Quatrième étape : inscription à la mairie','Du 10 au 30/01/2027, en parallèle. Le lien arrive après l’inscription.']},
-    {id:'place',he:['צעד חמישי: שיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.'],fr:['Cinquième étape : affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.']},
-    {id:'year',he:['צעד שישי: פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!'],fr:['Sixième étape : rentrée','Le 01/09/2027. Bonne rentrée !']}
+    {id:'install',img:'hero-boy.jpg',action:'install',he:['היום','מתקינים את האפליקציה','מוסיפים אותה למסך הבית של הטלפון. היא נשארת אצלכם לכל המוסדות.','התקנת האפליקציה'],fr:['Aujourd’hui','Installer l’application','Ajoutez-la à l’écran d’accueil du téléphone. Elle reste chez vous pour toutes les institutions.','Installer l’application']},
+    {id:'form',img:'hero-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29.12)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29.12','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription']},
+    {id:'pay',img:'hero-boat.jpg',action:'faq',he:['אחרי שליחת הטופס','משלמים את המקדמה','אחרי השליחה מתקבל קישור תשלום במסך התודה ובמייל.','שאלות על התשלום'],fr:['Après l’envoi du formulaire','Payer l’avance','Après l’envoi, un lien de paiement arrive sur l’écran de remerciement et par e-mail.','Questions sur le paiement']},
+    {id:'nispach',img:'hero-lego.jpg',action:'faq',he:['אחרי תשלום המקדמה','מקבלים את נספח ד׳','נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום, כדי להעלותו לאתר העירייה. זהו מסמך חובה ברישום בעירייה.','מהו נספח ד׳?'],fr:['Après le paiement de l’avance','Recevoir l’annexe D','L’annexe D vous sera envoyée par e-mail après l’inscription, pour la déposer sur le site de la mairie. C’est un document obligatoire.','Qu’est-ce que l’annexe D ?']},
+    {id:'city',img:'hero-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10–30.01)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10 au 30.01','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates']},
+    {id:'place',img:'hero-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01.04)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01.04','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates']},
+    {id:'year',img:'hero-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01.09)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01.09','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates']}
   ];
   var lang=localStorage.getItem('rishumLang')||'he';
   var done={}; try{done=JSON.parse(localStorage.getItem('rishumJourney')||'{}')}catch(e){}
   function autoDone(){
-    // מסומן לבד: צעד פתיחה אחרי תאריך הפתיחה, וטופס אם נשלחה טיוטה מלאה/אישור
-    if(new Date()>=new Date('2026-12-29T00:00:00')) done.open=done.open||'auto';
+    // מסומן לבד: התקנה כשהאפליקציה פתוחה מהטלפון, וטופס ומקדמה אחרי שליחה מוצלחת
+    if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) done.install=done.install||'auto';
     if(localStorage.getItem('rishumSubmitted')){done.form='auto';done.pay=done.pay||'auto';}
+  }
+  function journeyAction(action){
+    if(action==='install'){
+      var b=document.getElementById('installBtn');
+      if(b && !b.classList.contains('hidden')){ b.click(); return; }
+      var hint=document.getElementById('installHint');
+      if(hint){ hint.scrollIntoView({behavior:'smooth',block:'center'}); }
+      return;
+    }
+    if(action==='register'){
+      var rb=document.getElementById('homeRegisterBtn');
+      if(rb && !rb.disabled){ rb.click(); return; }
+      document.getElementById('homeHero').scrollIntoView({behavior:'smooth'});
+      return;
+    }
+    var target=action==='faq'?'faqCard':'datesCard';
+    document.getElementById(target).scrollIntoView({behavior:'smooth'});
   }
   function renderJourney(){
     autoDone();
     var el=document.getElementById('journeyList'); if(!el)return;
     el.innerHTML=JOURNEY.map(function(st,i){
       var t=st[lang]||st.he, isDone=!!done[st.id];
-      return '<div class="journey-step'+(isDone?' done':'')+'"><div class="journey-num">'+(isDone?'✓':(i+1))+'</div><div class="journey-body"><div class="journey-title">'+t[0]+'</div><div class="journey-note">'+t[1]+'</div><label class="journey-check"><input type="checkbox" data-journey="'+st.id+'"'+(isDone?' checked':'')+'> '+(lang==='fr'?'Fait':'בוצע')+'</label></div></div>';
+      return '<div class="journey-step'+(isDone?' done':'')+'"><div class="journey-media"><img src="'+st.img+'" alt=""><div class="journey-num">'+(isDone?'✓':(i+1))+'</div></div><div class="journey-body"><span class="journey-tag'+(i===0?' soon':'')+'">'+t[0]+'</span><div class="journey-title">'+t[1]+'</div><div class="journey-note">'+t[2]+'</div><button type="button" class="journey-btn" data-journey-action="'+st.action+'">'+t[3]+'</button><label class="journey-check"><input type="checkbox" data-journey="'+st.id+'"'+(isDone?' checked':'')+'> '+(lang==='fr'?'Fait':'בוצע')+'</label></div></div>';
     }).join('');
+    el.querySelectorAll('[data-journey-action]').forEach(function(btn){
+      btn.addEventListener('click',function(){journeyAction(btn.dataset.journeyAction);});
+    });
     el.querySelectorAll('[data-journey]').forEach(function(cb){
       cb.addEventListener('change',function(){
         if(cb.checked)done[cb.dataset.journey]=true; else delete done[cb.dataset.journey];
@@ -1499,8 +1537,8 @@ $("#startBtn").onclick = () => {
       });
     });
   }
-  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',heroCap:'C’est ainsi quand on aime',journeyTitle:'Vos étapes'};
-  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',heroCap:'ככה זה כשאוהבים',journeyTitle:'הצעדים שלכם'};
+  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',heroCap:'C’est ainsi quand on aime',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.'};
+  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',heroCap:'ככה זה כשאוהבים',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.'};
   function setLang(l){
     lang=l; localStorage.setItem('rishumLang',l);
     document.documentElement.lang=l==='fr'?'fr':'he';
@@ -1516,6 +1554,8 @@ $("#startBtn").onclick = () => {
   }
   document.getElementById('langHe').addEventListener('click',function(){setLang('he')});
   document.getElementById('langFr').addEventListener('click',function(){setLang('fr')});
+  window.__renderJourney=function(){ try{done=JSON.parse(localStorage.getItem('rishumJourney')||'{}')}catch(e){} renderJourney(); };
+  window.addEventListener('appinstalled',function(){ done.install=true; localStorage.setItem('rishumJourney',JSON.stringify(done)); renderJourney(); });
   setLang(lang);
 })();
 </script>
