@@ -105,6 +105,34 @@ details.faq p{margin:8px 0 2px}
 .bottom-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:2px solid var(--soft);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:50}
 .bottom-nav button{background:none;color:var(--purple);font-size:15px;padding:8px 10px;border-radius:10px}
 .bottom-nav button.on{background:var(--soft)}
+
+/* שיפור: סגנון חם, צעדים, צרפתית */
+body{background:linear-gradient(180deg,#fdf2f8,#FAF9FC 320px)}
+header{border-bottom:0;background:transparent}
+.hero-img{width:100%;max-height:420px;object-fit:cover;object-position:top;border-radius:18px;margin:10px 0}
+.hero-cap{font-size:24px;font-weight:bold;color:var(--pink)}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.gallery img{width:100%;height:190px;object-fit:cover;object-position:top;border-radius:14px}
+.lang-row{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.lang-row button{background:#fff;color:var(--purple);border:2px solid var(--purple);padding:8px 18px;border-radius:999px;font-size:15px}
+.lang-row button.on{background:var(--purple);color:#fff}
+.journey-step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #eee;text-align:right}
+.journey-step:last-child{border-bottom:0}
+.journey-num{flex:0 0 44px;height:44px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
+.journey-step.done .journey-num{background:var(--green)}
+.journey-body{flex:1}
+.journey-title{font-weight:bold;font-size:18px;color:var(--purple)}
+.journey-note{font-size:15px;color:#555}
+.journey-check{display:flex;gap:8px;align-items:center;font-weight:bold;color:var(--purple);margin-top:6px}
+.journey-check input{width:auto;transform:scale(1.4)}
+html[dir=ltr] .journey-step{text-align:left}
+/* דברי הרבי בראש אפליקציית ההורים */
+.rebbe-card{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#fff,#f6f1fb);border:2px solid var(--soft)}
+.rebbe-card img{flex:0 0 190px;width:190px;max-width:42vw;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:16px}
+.rebbe-quote{margin:0;text-align:right}
+.rebbe-quote p{margin:0;font-size:21px;line-height:1.65;color:var(--purple);font-weight:bold}
+.rebbe-quote .source{display:block;margin-top:8px;font-size:15px;color:#666;font-weight:normal}
+@media(max-width:640px){.rebbe-card{flex-direction:column;text-align:center}.rebbe-card img{flex:none;width:230px;max-width:72vw}.rebbe-quote{text-align:center}.rebbe-quote p{font-size:19px}}
 </style>
 </head>
 <body>
@@ -115,15 +143,21 @@ details.faq p{margin:8px 0 2px}
     <img class="sec" src="logo-secondary.jpg" alt="">
   </div>
   <h1>רישום לגני חב״ד נתניה</h1>
-  <p class="sub">שנת הלימודים תשפ״ח</p>
-  <nav class="site-nav"><a href="https://yair9559.github.io/rishum-ganei-chabad-netanya/admin.html">כניסה לניהול</a></nav>
+  <p class="sub" id="subTitle">שנת הלימודים תשפ״ח</p><div class="lang-row"><button type="button" id="langHe" class="on">עברית</button><button type="button" id="langFr">Français</button></div>
 </header>
 <main>
 
   <!-- מסך בית של אפליקציית ההורים -->
   <div id="homeView">
-    <section class="card home-hero" id="homeTop">
-      <h2>ברוכים הבאים לגני חב״ד נתניה</h2>
+    <section class="card rebbe-card" id="homeTop">
+      <img src="rebbe.jpg" alt="הרבי מליובאוויטש">
+      <blockquote class="rebbe-quote" dir="rtl" lang="he">
+        <p>חינוך על טהרת הקדש ובפרט עתה, הרי כוונתו לא רק לרכוש ידיעות כי אם - ועיקר - ההכנה לחיים על יסודי התורה והמצוה.<span class="source">[המקור: אגה"ק ז'תרעו]</span></p>
+      </blockquote>
+    </section>
+
+    <section class="card home-hero" id="homeHero">
+      <h2 id="homeTitle">ברוכים הבאים לגני חב״ד נתניה</h2><p class="hero-cap" id="heroCap">ככה זה כשאוהבים</p><img class="hero-img" src="hero-boy.jpg" alt="ילד בגן חב״ד">
       <p>רישום לשנת הלימודים תשפ״ח, תאריכים חשובים, תזכורות ושאלות ותשובות — הכול במקום אחד.</p>
       <div class="next-event" id="nextEvent">טוען תאריכים...</div>
       <button type="button" class="btn-start" id="homeRegisterBtn" disabled>בודק...</button>
@@ -134,7 +168,12 @@ details.faq p{margin:8px 0 2px}
       <p class="hint" id="installHint"></p>
       <p class="hint">התזכורת באפליקציה תקפוץ כשהאפליקציה נפתחת. לתזכורת בטלפון גם כשהאפליקציה סגורה, הוסיפו את התאריכים ליומן.</p>
       <button type="button" class="btn-soft" id="notifyBtn">הפעלת תזכורות באפליקציה</button>
-      <p class="hint" id="notifyStatus"></p>
+      <p class="hint" id="notifyStatus"></p><div class="gallery"><img src="hero-girl.jpg" alt="ילדה בגן חב״ד"><img src="hero-boat.jpg" alt="ילדה בגן חב״ד"><img src="hero-lego.jpg" alt="ילד בגן חב״ד"><img src="hero-boy.jpg" alt="ילד בגן חב״ד"></div>
+    </section>
+
+    <section class="card" id="journeyCard">
+      <h2 id="journeyTitle">הצעדים שלכם</h2>
+      <div id="journeyList"></div>
     </section>
 
     <section class="card" id="datesCard">
@@ -357,10 +396,10 @@ details.faq p{margin:8px 0 2px}
   <div id="msg"></div>
   </form>
 </main>
-<footer>גני חב״ד נתניה • אגודות מוסדות חב״ד נתניה (ע״ר)<br><a href="https://yair9559.github.io/rishum-ganei-chabad-netanya/admin.html">כניסה לניהול</a></footer>
+<footer>גני חב״ד נתניה • אגודות מוסדות חב״ד נתניה (ע״ר)</footer>
 <nav class="bottom-nav" id="bottomNav" aria-label="ניווט האפליקציה">
   <button type="button" data-go="homeTop" class="on">בית</button>
-  <button type="button" data-go="datesCard">תאריכים</button>
+  <button type="button" data-go="journeyCard">הצעדים</button><button type="button" data-go="datesCard">תאריכים</button>
   <button type="button" data-go="faqCard">שאלות ותשובות</button>
   <button type="button" data-go="botCard">שאלו אותנו</button>
 </nav>
@@ -1099,7 +1138,7 @@ form.addEventListener("submit", async e => {
       body: JSON.stringify(payload)});
     const d = await r.json();
     if(!d.ok) throw new Error(d.error || "השליחה נכשלה");
-    localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(DRAFT_KEY); localStorage.setItem('rishumSubmitted','1');
     const p = payment();
     const g = GARDENS.find(x => x.symbol === $("#gardenSelect").value);
     const payUrl = p.isVaahavta && p.after ? PAY_URL_VAAHAVTA_AFTER
@@ -1426,6 +1465,59 @@ $("#startBtn").onclick = () => {
   renderSteps();
   window.scrollTo({top:0, behavior:"smooth"});
 };
+</script>
+
+<script>
+// ===== שיפור: צעדים ובוצע, צרפתית עם כתיבה בעברית =====
+(function(){
+  var JOURNEY=[
+    {id:'open',he:['צעד ראשון: פתיחת הרישום הפנימי','יום שלישי, 29/12/2026. נרשמים כאן באפליקציה.'],fr:['Première étape : ouverture des inscriptions','Mardi 29/12/2026. Inscription ici, dans l’application.']},
+    {id:'form',he:['צעד שני: מילוי טופס הרישום','פרטי הילד, בחירת גן, פרטי הורים, בריאות, מסמכים וחתימה.'],fr:['Deuxième étape : remplir le formulaire','Enfant, choix du jardin, parents, santé, documents et signature.']},
+    {id:'pay',he:['צעד שלישי: תשלום מקדמה','אחרי השליחה מתקבל קישור תשלום במייל ובמסך התודה.'],fr:['Troisième étape : payer l’avance','Après l’envoi, un lien de paiement arrive par e-mail.']},
+    {id:'city',he:['צעד רביעי: רישום בעירייה','10–30/01/2027, באתר העירייה במקביל. הקישור מגיע אחרי הרישום ובמייל.'],fr:['Quatrième étape : inscription à la mairie','Du 10 au 30/01/2027, en parallèle. Le lien arrive après l’inscription.']},
+    {id:'place',he:['צעד חמישי: שיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.'],fr:['Cinquième étape : affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.']},
+    {id:'year',he:['צעד שישי: פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!'],fr:['Sixième étape : rentrée','Le 01/09/2027. Bonne rentrée !']}
+  ];
+  var lang=localStorage.getItem('rishumLang')||'he';
+  var done={}; try{done=JSON.parse(localStorage.getItem('rishumJourney')||'{}')}catch(e){}
+  function autoDone(){
+    // מסומן לבד: צעד פתיחה אחרי תאריך הפתיחה, וטופס אם נשלחה טיוטה מלאה/אישור
+    if(new Date()>=new Date('2026-12-29T00:00:00')) done.open=done.open||'auto';
+    if(localStorage.getItem('rishumSubmitted')){done.form='auto';done.pay=done.pay||'auto';}
+  }
+  function renderJourney(){
+    autoDone();
+    var el=document.getElementById('journeyList'); if(!el)return;
+    el.innerHTML=JOURNEY.map(function(st,i){
+      var t=st[lang]||st.he, isDone=!!done[st.id];
+      return '<div class="journey-step'+(isDone?' done':'')+'"><div class="journey-num">'+(isDone?'✓':(i+1))+'</div><div class="journey-body"><div class="journey-title">'+t[0]+'</div><div class="journey-note">'+t[1]+'</div><label class="journey-check"><input type="checkbox" data-journey="'+st.id+'"'+(isDone?' checked':'')+'> '+(lang==='fr'?'Fait':'בוצע')+'</label></div></div>';
+    }).join('');
+    el.querySelectorAll('[data-journey]').forEach(function(cb){
+      cb.addEventListener('change',function(){
+        if(cb.checked)done[cb.dataset.journey]=true; else delete done[cb.dataset.journey];
+        localStorage.setItem('rishumJourney',JSON.stringify(done)); renderJourney();
+      });
+    });
+  }
+  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',heroCap:'C’est ainsi quand on aime',journeyTitle:'Vos étapes'};
+  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',heroCap:'ככה זה כשאוהבים',journeyTitle:'הצעדים שלכם'};
+  function setLang(l){
+    lang=l; localStorage.setItem('rishumLang',l);
+    document.documentElement.lang=l==='fr'?'fr':'he';
+    // כתיבה רק בעברית: הטופס והשאלות נשארים בעברית ומימין לשמאל
+    var form=document.getElementById('form'); if(form){form.dir='rtl';form.lang='he';}
+    var chat=document.getElementById('chatInput'); if(chat){chat.dir='rtl';chat.lang='he';}
+    document.querySelectorAll('#form input, #form textarea, #chatInput').forEach(function(i){i.dir='rtl';});
+    var dict=l==='fr'?FR:HE;
+    Object.keys(dict).forEach(function(id){var e=document.getElementById(id); if(e)e.textContent=dict[id];});
+    document.getElementById('langHe').classList.toggle('on',l==='he');
+    document.getElementById('langFr').classList.toggle('on',l==='fr');
+    renderJourney();
+  }
+  document.getElementById('langHe').addEventListener('click',function(){setLang('he')});
+  document.getElementById('langFr').addEventListener('click',function(){setLang('fr')});
+  setLang(lang);
+})();
 </script>
 </body>
 </html>

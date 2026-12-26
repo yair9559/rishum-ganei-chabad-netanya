@@ -2,14 +2,19 @@
 // שומר במטמון רק את שלד העמוד והלוגואים — לעולם לא נתונים אישיים,
 // לא תשובות מהשרת ולא בקשות POST. הרשת קודמת למטמון, כדי שעדכוני
 // האתר ומצב פתיחה/סגירה של הרישום יגיעו מיד.
-var CACHE = 'parents-shell-v1';
+var CACHE = 'parents-shell-v3';
 var SHELL = [
   'index.html',
   'manifest.json',
   'icon-192.png',
   'icon-512.png',
   'logo-main.jpeg',
-  'logo-secondary.jpg'
+  'logo-secondary.jpg',
+  'hero-boy.jpg',
+  'hero-girl.jpg',
+  'hero-boat.jpg',
+  'hero-lego.jpg',
+  'rebbe.jpg'
 ];
 
 self.addEventListener('install', function (e) {
