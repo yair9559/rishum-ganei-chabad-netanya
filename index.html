@@ -109,7 +109,7 @@ details.faq p{margin:8px 0 2px}
 /* שיפור: סגנון חם, צעדים, צרפתית */
 body{background:linear-gradient(180deg,#fdf2f8,#FAF9FC 320px)}
 header{border-bottom:0;background:transparent}
-.hero-img{width:100%;max-height:420px;object-fit:cover;object-position:top;border-radius:18px;margin:10px 0}
+.hero-img{display:block;width:100%;max-height:420px;object-fit:cover;object-position:36% 28%;border-radius:18px;margin:10px 0}
 .hero-cap{font-size:24px;font-weight:bold;color:var(--pink)}
 .lang-row{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .lang-row button{background:#fff;color:var(--purple);border:2px solid var(--purple);padding:8px 18px;border-radius:999px;font-size:15px}
@@ -119,8 +119,13 @@ header{border-bottom:0;background:transparent}
 #journeyCard h2{border:0;text-align:center;font-size:24px;margin-bottom:2px}
 .journey-sub{text-align:center;color:#555;margin:0 0 16px}
 .journey-step{display:flex;direction:rtl;background:#fff;border-radius:22px;overflow:hidden;margin:0 0 18px;box-shadow:0 4px 16px rgba(91,45,144,.10);text-align:right}
-.journey-media{position:relative;flex:0 0 38%;min-height:230px;background:linear-gradient(180deg,#fdf2f8,#e6f0fa)}
-.journey-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.journey-media{position:relative;flex:0 0 38%;min-height:230px;overflow:hidden;background:#f6f1fb}
+.journey-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+/* מוקד לכל תמונה: פרוסה על כל המסגרת, הילד/ה במרכז ולא חתוך */
+.journey-media img[src="step-boy.jpg"]{object-position:30% 20%}
+.journey-media img[src="step-girl.jpg"]{object-position:45% 20%}
+.journey-media img[src="step-boat.jpg"]{object-position:55% 58%}
+.journey-media img[src="step-lego.jpg"]{object-position:35% 24%}
 .journey-num{position:absolute;top:14px;inset-inline-start:14px;width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
 .journey-step.done .journey-num{background:var(--green);color:#fff}
 .journey-step.done .journey-media img{filter:saturate(.55)}
@@ -136,7 +141,11 @@ html[dir=ltr] .journey-step{text-align:left}
 @media(max-width:520px){.journey-media{flex-basis:34%;min-height:210px}.journey-title{font-size:19px}.journey-body{padding:16px 14px}}
 /* פנו אלינו: אותה שפה חזותית — תמונה מימין, טקסט לצידה */
 .contact-row{display:flex;direction:rtl;align-items:stretch;background:#fff;border:1px solid #e5dcef;border-radius:18px;overflow:hidden;margin:0 0 12px;text-decoration:none;color:var(--ink);box-shadow:0 2px 10px rgba(91,45,144,.06)}
-.contact-row img{flex:0 0 92px;width:92px;object-fit:cover;object-position:top}
+.contact-row img{flex:0 0 92px;width:92px;object-fit:cover;object-position:center 20%}
+.contact-row img[src="hero-boy.jpg"]{object-position:36% 18%}
+.contact-row img[src="hero-girl.jpg"]{object-position:36% 18%}
+.contact-row img[src="hero-boat.jpg"]{object-position:50% 58%}
+.contact-row img[src="hero-lego.jpg"]{object-position:28% 22%}
 .contact-body{flex:1;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:right}
 .contact-label{font-weight:bold;font-size:18px;color:var(--purple)}
 .contact-value{font-size:17px;color:var(--ink);direction:ltr;text-align:right;word-break:break-all}
@@ -145,7 +154,7 @@ html[dir=ltr] .contact-value{text-align:left}
 @media(max-width:520px){.contact-row img{flex-basis:72px;width:72px}}
 /* דברי הרבי בראש אפליקציית ההורים */
 .rebbe-card{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#fff,#f6f1fb);border:2px solid var(--soft)}
-.rebbe-card img{flex:0 0 190px;width:190px;max-width:42vw;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:16px}
+.rebbe-card img{display:block;flex:0 0 190px;width:190px;max-width:42vw;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:16px}
 .rebbe-quote{margin:0;text-align:right}
 .rebbe-quote p{margin:0;font-size:21px;line-height:1.65;color:var(--purple);font-weight:bold}
 .rebbe-quote .source{display:block;margin-top:8px;font-size:15px;color:#666;font-weight:normal}
@@ -1515,13 +1524,13 @@ $("#startBtn").onclick = () => {
 // ===== שיפור: צעדים ובוצע, צרפתית עם כתיבה בעברית =====
 (function(){
   var JOURNEY=[
-    {id:'install',img:'hero-boy.jpg',action:'install',he:['היום','מתקינים את האפליקציה','מוסיפים אותה למסך הבית של הטלפון. היא נשארת אצלכם לכל המוסדות.','התקנת האפליקציה'],fr:['Aujourd’hui','Installer l’application','Ajoutez-la à l’écran d’accueil du téléphone. Elle reste chez vous pour toutes les institutions.','Installer l’application']},
-    {id:'form',img:'hero-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29.12)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29.12','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription']},
-    {id:'pay',img:'hero-boat.jpg',action:'faq',he:['אחרי שליחת הטופס','משלמים את המקדמה','אחרי השליחה מתקבל קישור תשלום במסך התודה ובמייל.','שאלות על התשלום'],fr:['Après l’envoi du formulaire','Payer l’avance','Après l’envoi, un lien de paiement arrive sur l’écran de remerciement et par e-mail.','Questions sur le paiement']},
-    {id:'nispach',img:'hero-lego.jpg',action:'faq',he:['אחרי תשלום המקדמה','מקבלים את נספח ד׳','נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום, כדי להעלותו לאתר העירייה. זהו מסמך חובה ברישום בעירייה.','מהו נספח ד׳?'],fr:['Après le paiement de l’avance','Recevoir l’annexe D','L’annexe D vous sera envoyée par e-mail après l’inscription, pour la déposer sur le site de la mairie. C’est un document obligatoire.','Qu’est-ce que l’annexe D ?']},
-    {id:'city',img:'hero-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10–30.01)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10 au 30.01','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates']},
-    {id:'place',img:'hero-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01.04)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01.04','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates']},
-    {id:'year',img:'hero-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01.09)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01.09','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates']}
+    {id:'install',img:'step-boy.jpg',action:'install',he:['היום','מתקינים את האפליקציה','מוסיפים אותה למסך הבית של הטלפון. היא נשארת אצלכם לכל המוסדות.','התקנת האפליקציה'],fr:['Aujourd’hui','Installer l’application','Ajoutez-la à l’écran d’accueil du téléphone. Elle reste chez vous pour toutes les institutions.','Installer l’application']},
+    {id:'form',img:'step-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29.12)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29.12','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription']},
+    {id:'pay',img:'step-boat.jpg',action:'faq',he:['אחרי שליחת הטופס','משלמים את המקדמה','אחרי השליחה מתקבל קישור תשלום במסך התודה ובמייל.','שאלות על התשלום'],fr:['Après l’envoi du formulaire','Payer l’avance','Après l’envoi, un lien de paiement arrive sur l’écran de remerciement et par e-mail.','Questions sur le paiement']},
+    {id:'nispach',img:'step-lego.jpg',action:'faq',he:['אחרי תשלום המקדמה','מקבלים את נספח ד׳','נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום, כדי להעלותו לאתר העירייה. זהו מסמך חובה ברישום בעירייה.','מהו נספח ד׳?'],fr:['Après le paiement de l’avance','Recevoir l’annexe D','L’annexe D vous sera envoyée par e-mail après l’inscription, pour la déposer sur le site de la mairie. C’est un document obligatoire.','Qu’est-ce que l’annexe D ?']},
+    {id:'city',img:'step-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10–30.01)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10 au 30.01','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates']},
+    {id:'place',img:'step-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01.04)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01.04','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates']},
+    {id:'year',img:'step-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01.09)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01.09','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates']}
   ];
   var lang=localStorage.getItem('rishumLang')||'he';
   var done={}; try{done=JSON.parse(localStorage.getItem('rishumJourney')||'{}')}catch(e){}
