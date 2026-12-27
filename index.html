@@ -128,6 +128,16 @@ header{position:relative}
 .lang-menu{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:2px solid var(--soft);border-radius:14px;box-shadow:0 6px 20px rgba(91,45,144,.18);padding:6px;min-width:140px}
 .lang-menu button{display:block;width:100%;background:none;color:var(--ink);padding:10px 14px;border-radius:10px;font-size:16px;text-align:left}
 .lang-menu button.on{background:var(--purple);color:#fff}
+/* כלי כותרת: בורר שפה וסמליל התקנת אפליקציה לידו, למעלה בצד שמאל */
+.header-tools{position:absolute;top:12px;left:12px;z-index:60;display:flex;gap:8px;align-items:flex-start;direction:ltr}
+.header-tools .lang-switch{position:relative;top:auto;left:auto}
+.install-icon{width:40px;height:40px;padding:0;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(91,45,144,.22);flex:none}
+.install-icon svg{width:22px;height:22px}
+.install-icon:active{transform:scale(.95)}
+/* שני הלוגויים אחד ליד השני באותה שורה, גם בטלפון */
+.logos{flex-wrap:nowrap;gap:14px;margin-top:30px}
+.logos img.main{height:min(92px,19vw);width:auto;max-width:63vw}
+.logos img.sec{height:min(54px,12vw);width:auto;max-width:29vw}
 /* כרטיסי צעדים בסגנון הדוגמה: תמונה בצד, מספר, תג תאריך, כותרת, הסבר וכפתור */
 #journeyCard{background:linear-gradient(180deg,#efe9f7,#e6f0fa);border:0;box-shadow:none}
 #journeyCard h2{border:0;text-align:center;font-size:24px;margin-bottom:2px}
@@ -178,6 +188,7 @@ html[dir=ltr] .contact-value{text-align:left}
 </head>
 <body>
 <header>
+  <div class="header-tools">
   <div class="lang-switch">
     <button type="button" class="lang-globe" id="langGlobe" aria-haspopup="true" aria-expanded="false" aria-label="החלפת שפה / Change language">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
@@ -188,6 +199,10 @@ html[dir=ltr] .contact-value{text-align:left}
       <button type="button" id="langFr" role="menuitem">Français</button>
       <button type="button" id="langEn" role="menuitem">English</button>
     </div>
+  </div>
+  <button type="button" class="install-icon" id="installIconBtn" aria-label="התקנת האפליקציה" title="התקנת האפליקציה">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+  </button>
   </div>
   <div class="bsd">בס"ד</div>
   <div class="logos">
@@ -218,8 +233,8 @@ html[dir=ltr] .contact-value{text-align:left}
         <button type="button" class="btn-soft hidden" id="installBtn">התקנת האפליקציה בטלפון</button>
       </div>
       <p class="hint" id="installHint"></p>
-      <p class="hint">התזכורת באפליקציה תקפוץ כשהאפליקציה נפתחת. לתזכורת בטלפון גם כשהאפליקציה סגורה, הוסיפו את התאריכים ליומן.</p>
-      <button type="button" class="btn-soft" id="notifyBtn">הפעלת תזכורות באפליקציה</button>
+      <p class="hint">אחרי התקנת האפליקציה ואישור תזכורות, התזכורות יגיעו לטלפון גם כשהאפליקציה סגורה. באייפון מומלץ להוסיף גם את התאריכים ליומן.</p>
+      <button type="button" class="btn-soft" id="notifyBtn">הפעלת תזכורות גם כשהאפליקציה סגורה</button>
       <p class="hint" id="notifyStatus"></p>
     </section>
 
@@ -1401,7 +1416,78 @@ function downloadIcs(events){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// תזכורות גם כשהאפליקציה סגורה:
+// 1) בדיקה תקופתית ברקע (Periodic Background Sync) — הדפדפן מעיר את
+//    ה־service worker גם בלי לפתוח את האפליקציה (אנדרואיד, אפליקציה מותקנת).
+// 2) תזמון מראש (Notification Triggers) במקום שהדפדפן תומך בזה.
+// 3) היומן נשאר גיבוי, בעיקר באייפון.
+async function setupClosedAppReminders(){
+  const result = {periodic:false, scheduled:0};
+  if(!("serviceWorker" in navigator) || !("Notification" in window)) return result;
+  if(Notification.permission !== "granted") return result;
+  let reg = null;
+  try{ reg = await navigator.serviceWorker.ready; }catch(e){}
+  if(!reg) return result;
+  // בדיקה מיידית של תזכורות שהגיע זמנן (ה־SW מסמן מה כבר נשלח, בלי כפילויות)
+  try{
+    const target = reg.active || navigator.serviceWorker.controller;
+    if(target) target.postMessage({type:"check-reminders"});
+  }catch(e){}
+  // תזמון מראש לשעה 08:00 ביום התזכורת וביום האירוע
+  if("TimestampTrigger" in window && reg.showNotification){
+    let doneKeys = {};
+    try{ doneKeys = JSON.parse(localStorage.getItem("rishum-scheduled-reminders") || "{}"); }catch(e){}
+    const scheduledKeys = [];
+    for(const ev of PARENT_EVENTS){
+      const stages = ev.remindDays > 0 ? [ev.remindDays, 0] : [0];
+      for(const before of stages){
+        const d = parseDateOnly(ev.date);
+        d.setDate(d.getDate() - before);
+        d.setHours(8, 0, 0, 0);
+        const key = ev.id + ":" + (before > 0 ? "early" : "day");
+        if(d.getTime() <= Date.now() + 60000 || doneKeys[key] === d.getTime()) continue;
+        try{
+          await reg.showNotification("גני חב״ד נתניה", {
+            body: ev.title + " — " + fmtDate(ev.date) + (before > 0 ? ", בעוד " + before + (before === 2 ? " יומיים" : " ימים") : ", היום") + ".",
+            icon:"icon-192.png", badge:"icon-192.png", tag:"rishum-" + key, dir:"rtl", lang:"he",
+            showTrigger: new TimestampTrigger(d.getTime())
+          });
+          doneKeys[key] = d.getTime(); scheduledKeys.push(key); result.scheduled++;
+        }catch(e){}
+      }
+    }
+    try{ localStorage.setItem("rishum-scheduled-reminders", JSON.stringify(doneKeys)); }catch(e){}
+    // ה־SW לא ישלח שוב תזכורת שכבר תוזמנה
+    if(scheduledKeys.length){
+      try{
+        const target = reg.active || navigator.serviceWorker.controller;
+        if(target) target.postMessage({type:"mark-scheduled", keys:scheduledKeys});
+      }catch(e){}
+    }
+  }
+  // בדיקה תקופתית ברקע, בערך כל 12 שעות
+  if("periodicSync" in reg){
+    try{
+      let allowed = true;
+      if(navigator.permissions && navigator.permissions.query){
+        try{
+          const st = await navigator.permissions.query({name:"periodic-background-sync"});
+          allowed = st.state === "granted";
+        }catch(e){}
+      }
+      if(allowed){
+        await reg.periodicSync.register("parent-reminders", {minInterval: 12 * 60 * 60 * 1000});
+        result.periodic = true;
+      }
+    }catch(e){}
+  }
+  return result;
+}
 function checkParentReminders(){
+  if("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator){
+    setupClosedAppReminders();
+    return;
+  }
   let seen = {};
   try{ seen = JSON.parse(localStorage.getItem("rishum-parent-reminders") || "{}"); }catch(e){}
   let changed = false;
@@ -1528,36 +1614,59 @@ function initParentApp(){
       notifyStatus.textContent = "הדפדפן הזה לא תומך בתזכורות. אפשר להוסיף את התאריכים ליומן.";
     }else if(Notification.permission === "granted"){
       notifyBtn.disabled = true;
-      notifyStatus.textContent = "התזכורות באפליקציה פעילות.";
+      notifyStatus.textContent = "התזכורות פעילות, ויגיעו גם כשהאפליקציה סגורה. באייפון מומלץ להוסיף גם את התאריכים ליומן.";
     }else if(Notification.permission === "denied"){
       notifyStatus.textContent = "התזכורות חסומות בהגדרות הדפדפן. אפשר להוסיף את התאריכים ליומן.";
     }
   }
   notifyBtn.onclick = async () => {
     try{ await Notification.requestPermission(); }catch(e){}
-    refreshNotify(); checkParentReminders(); renderNextEvent();
+    refreshNotify();
+    if("Notification" in window && Notification.permission === "granted"){
+      const res = await setupClosedAppReminders();
+      if(!res.periodic && !res.scheduled && !("serviceWorker" in navigator))
+        notifyStatus.textContent = "התזכורות פעילות. במכשיר זה מומלץ להוסיף גם את התאריכים ליומן, כדי לקבל תזכורת גם כשהאפליקציה סגורה.";
+    }
+    renderNextEvent();
   };
   refreshNotify();
   // התקנה כאפליקציה
   let installPrompt = null;
-  const installBtn = $("#installBtn"), installHint = $("#installHint");
+  const installBtn = $("#installBtn"), installHint = $("#installHint"), installIconBtn = $("#installIconBtn");
   const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault(); installPrompt = e;
     if(!standalone) installBtn.classList.remove("hidden");
   });
-  installBtn.onclick = async () => {
-    if(!installPrompt) return;
-    installPrompt.prompt();
-    try{ const choice = await installPrompt.userChoice;
-      if(choice && choice.outcome === "accepted"){
-        try{ const j = JSON.parse(localStorage.getItem('rishumJourney')||'{}'); j.install = true;
-          localStorage.setItem('rishumJourney', JSON.stringify(j)); }catch(e){}
-        if(window.__renderJourney) window.__renderJourney();
-      }
-    }catch(e){}
-    installPrompt = null; installBtn.classList.add("hidden");
-  };
+  async function triggerInstall(){
+    if(standalone){
+      installHint.textContent = "האפליקציה מותקנת בטלפון.";
+      if(!$("#homeView").classList.contains("hidden"))
+        installHint.scrollIntoView({behavior:"smooth", block:"center"});
+      else alert(installHint.textContent);
+      return;
+    }
+    if(installPrompt){
+      installPrompt.prompt();
+      try{ const choice = await installPrompt.userChoice;
+        if(choice && choice.outcome === "accepted"){
+          try{ const j = JSON.parse(localStorage.getItem('rishumJourney')||'{}'); j.install = true;
+            localStorage.setItem('rishumJourney', JSON.stringify(j)); }catch(e){}
+          if(window.__renderJourney) window.__renderJourney();
+          setupClosedAppReminders();
+        }
+      }catch(e){}
+      installPrompt = null; installBtn.classList.add("hidden");
+      return;
+    }
+    // אין חלון התקנה מוכן (אייפון או דפדפן שלא הציע): מראים את ההוראה
+    if(!$("#homeView").classList.contains("hidden"))
+      installHint.scrollIntoView({behavior:"smooth", block:"center"});
+    else alert(installHint.textContent);
+  }
+  installBtn.onclick = triggerInstall;
+  if(installIconBtn) installIconBtn.onclick = triggerInstall;
+  window.__triggerInstall = triggerInstall;
   if(standalone){
     installHint.textContent = "האפליקציה מותקנת בטלפון.";
   }else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
@@ -1566,7 +1675,9 @@ function initParentApp(){
     installHint.textContent = "להתקנה: פתחו את תפריט הדפדפן ובחרו \"התקנת האפליקציה\" או \"הוספה למסך הבית\".";
   }
   if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
+    navigator.serviceWorker.register("sw.js")
+      .then(function(){ setupClosedAppReminders(); })
+      .catch(function(){});
   }
 }
 
@@ -1608,6 +1719,7 @@ $("#startBtn").onclick = () => {
   }
   function journeyAction(action){
     if(action==='install'){
+      if(window.__triggerInstall){ window.__triggerInstall(); return; }
       var b=document.getElementById('installBtn');
       if(b && !b.classList.contains('hidden')){ b.click(); return; }
       var hint=document.getElementById('installHint');
