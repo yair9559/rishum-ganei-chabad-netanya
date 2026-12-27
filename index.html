@@ -186,6 +186,18 @@ html[dir=ltr] .contact-value{text-align:left}
 .rebbe-quote .source{display:block;margin-top:5px;font-size:12px;color:#666;font-weight:normal}
 @media(max-width:640px){.rebbe-card img{flex-basis:30%;width:30%;min-height:145px;object-position:45% 30%}.rebbe-quote{padding:12px 13px}.rebbe-quote p{font-size:15px;line-height:1.45}.rebbe-quote .source{font-size:11px}}
 @media(max-width:380px){.rebbe-card img{flex-basis:29%;width:29%;min-height:135px}.rebbe-quote{padding:10px 11px}.rebbe-quote p{font-size:14px}}
+/* המנון רקע וכפתור השתקה צף */
+.music-btn{position:fixed;left:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:7px;background:var(--purple);color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:bold;box-shadow:0 4px 16px rgba(91,45,144,.35)}
+.music-btn svg{width:20px;height:20px;flex:none}
+.music-btn.muted{background:#fff;color:var(--purple);border-color:var(--purple)}
+.music-btn:active{transform:scale(.96)}
+/* הצעת תזכורות מיד עם ההתקנה */
+.reminders-prompt{background:linear-gradient(135deg,#fff7ed,#fdf2f8);border:2px solid var(--pink);text-align:center}
+.reminders-prompt h2{border:0;margin-bottom:6px}
+.reminders-prompt p{margin:6px 0 12px}
+.reminders-prompt .prompt-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.reminders-prompt .prompt-enable{background:var(--green);color:#fff;border-radius:999px;padding:13px 24px;font-size:17px;font-weight:bold}
+.reminders-prompt .prompt-later{background:#fff;color:var(--purple);border:2px solid var(--purple);border-radius:999px;padding:12px 20px;font-size:16px}
 </style>
 </head>
 <body>
@@ -218,6 +230,15 @@ html[dir=ltr] .contact-value{text-align:left}
 
   <!-- מסך בית של אפליקציית ההורים -->
   <div id="homeView">
+    <section class="card reminders-prompt hidden" id="remindersPrompt" aria-live="polite">
+      <h2 id="remindersPromptTitle">האפליקציה הותקנה! 🎉</h2>
+      <p id="remindersPromptText">הפעילו עכשיו תזכורות, כדי לקבל התראה עם רינגטון גני חב״ד על כל תאריך חשוב — גם כשהאפליקציה סגורה.</p>
+      <div class="prompt-actions">
+        <button type="button" class="prompt-enable" id="remindersPromptEnable">הפעלת תזכורות</button>
+        <button type="button" class="prompt-later" id="remindersPromptLater">אחר כך</button>
+      </div>
+      <p class="hint" id="remindersPromptStatus"></p>
+    </section>
     <section class="card rebbe-card" id="homeTop">
       <img src="rebbe.jpg" alt="הרבי מליובאוויטש">
       <blockquote class="rebbe-quote" dir="rtl" lang="he">
@@ -238,6 +259,7 @@ html[dir=ltr] .contact-value{text-align:left}
       <p class="hint">אחרי התקנת האפליקציה ואישור תזכורות, התזכורות יגיעו לטלפון גם כשהאפליקציה סגורה. באייפון מומלץ להוסיף גם את התאריכים ליומן.</p>
       <button type="button" class="btn-soft" id="notifyBtn">הפעלת תזכורות גם כשהאפליקציה סגורה</button>
       <p class="hint" id="notifyStatus"></p>
+      <p class="hint">צליל התראה: כשהאפליקציה פתוחה יישמע רינגטון גני חב״ד. כשהיא סגורה הטלפון משמיע את צליל ההתראות שלו — אפשר <a href="ringtone.mp3" download="ringtone-ganei-chabad.mp3">להוריד את הרינגטון</a> ולבחור אותו בהגדרות ההתראות של הטלפון.</p>
     </section>
 
     <section class="card" id="journeyCard">
@@ -487,6 +509,12 @@ html[dir=ltr] .contact-value{text-align:left}
   </form>
 </main>
 <footer>גני חב״ד נתניה • אגודות מוסדות חב״ד נתניה (ע״ר)</footer>
+<audio id="anthemAudio" src="anthem.mp3" loop preload="auto"></audio>
+<audio id="ringtoneAudio" src="ringtone.mp3" preload="auto"></audio>
+<button type="button" class="music-btn" id="musicBtn" aria-pressed="false" aria-label="השתקת המנון גני חב״ד" title="המנון גני חב״ד">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  <span id="musicLabel">המנון גני חב״ד</span>
+</button>
 <nav class="bottom-nav" id="bottomNav" aria-label="ניווט האפליקציה">
   <button type="button" data-go="homeTop" class="on">בית</button>
   <button type="button" data-go="journeyCard">הצעדים</button><button type="button" data-go="datesCard">תאריכים</button>
@@ -1455,7 +1483,7 @@ async function setupClosedAppReminders(){
         try{
           await reg.showNotification("גני חב״ד נתניה", {
             body: ev.title + " — " + fmtDate(ev.date) + (before > 0 ? ", בעוד " + before + (before === 2 ? " יומיים" : " ימים") : ", היום") + ".",
-            icon:"icon-192.png", badge:"icon-192.png", tag:"rishum-" + key, dir:"rtl", lang:"he",
+            icon:"icon-192.png", badge:"icon-192.png", tag:"rishum-" + key, dir:"rtl", lang:"he", sound:"ringtone.mp3", vibrate:[200,100,200], silent:false,
             showTrigger: new TimestampTrigger(d.getTime())
           });
           doneKeys[key] = d.getTime(); scheduledKeys.push(key); result.scheduled++;
@@ -1471,7 +1499,9 @@ async function setupClosedAppReminders(){
       }catch(e){}
     }
   }
-  // בדיקה תקופתית ברקע, בערך כל 12 שעות
+  // רישום גם לבדיקת רקע חד־פעמית, כשהדפדפן יחזור לרשת
+  if("sync" in reg){ try{ await reg.sync.register("parent-reminders"); }catch(e){} }
+  // בדיקה תקופתית ברקע, בערך כל 6 שעות (הדפדפן קובע את השעה המדויקת)
   if("periodicSync" in reg){
     try{
       let allowed = true;
@@ -1482,7 +1512,7 @@ async function setupClosedAppReminders(){
         }catch(e){}
       }
       if(allowed){
-        await reg.periodicSync.register("parent-reminders", {minInterval: 12 * 60 * 60 * 1000});
+        await reg.periodicSync.register("parent-reminders", {minInterval: 6 * 60 * 60 * 1000});
         result.periodic = true;
       }
     }catch(e){}
@@ -1503,7 +1533,7 @@ function checkParentReminders(){
     if(due && !seen[ev.id]){
       seen[ev.id] = true; changed = true;
       if("Notification" in window && Notification.permission === "granted"){
-        try{ new Notification("גני חב״ד נתניה", {body: ev.title + " — " + fmtDate(ev.date) + ", " + inDaysText(days) + ".", icon:"icon-192.png"}); }catch(e){}
+        try{ new Notification("גני חב״ד נתניה", {body: ev.title + " — " + fmtDate(ev.date) + ", " + inDaysText(days) + ".", icon:"icon-192.png", sound:"ringtone.mp3", vibrate:[200,100,200], silent:false}); if(window.__playRingtone) window.__playRingtone(); }catch(e){}
       }
     }
   });
@@ -1576,6 +1606,92 @@ function askBot(text){
   setTimeout(() => addBubble(botAnswer(q), "bot"), 250);
 }
 function initParentApp(){
+  // ===== המנון גני חב״ד ברקע + רינגטון להתראות =====
+  // הדפדפן חוסם ניגון עם קול לפני מגע ראשון במסך, לכן מנסים מיד
+  // בכניסה, ואם נחסם — ההמנון מתחיל במגע הראשון. כפתור ההשתקה
+  // הצף זמין תמיד, והבחירה נשמרת בטלפון.
+  const anthem = $("#anthemAudio"), ringtone = $("#ringtoneAudio"), musicBtn = $("#musicBtn");
+  let anthemMuted = false;
+  try{ anthemMuted = localStorage.getItem("rishumAnthemMuted") === "1"; }catch(e){}
+  let ringtonePlaying = false, pendingRingtone = false, gestureArmed = false;
+  if(anthem) anthem.volume = 0.35;
+  if(ringtone) ringtone.volume = 0.9;
+  function updateMusicBtn(){
+    if(!musicBtn) return;
+    musicBtn.classList.toggle("muted", anthemMuted);
+    musicBtn.setAttribute("aria-pressed", anthemMuted ? "true" : "false");
+    musicBtn.setAttribute("aria-label", anthemMuted ? "הפעלת המנון גני חב״ד" : "השתקת המנון גני חב״ד");
+    const label = $("#musicLabel");
+    if(label) label.textContent = anthemMuted ? "ההמנון מושתק" : "המנון גני חב״ד";
+  }
+  function armFirstGesture(){
+    if(gestureArmed) return;
+    gestureArmed = true;
+    const onGesture = (e) => {
+      if(e.target && e.target.closest && e.target.closest("#musicBtn")) return;
+      document.removeEventListener("pointerdown", onGesture, true);
+      document.removeEventListener("keydown", onGesture, true);
+      gestureArmed = false;
+      if(pendingRingtone){ pendingRingtone = false; playRingtone(); }
+      else tryPlayAnthem();
+    };
+    document.addEventListener("pointerdown", onGesture, true);
+    document.addEventListener("keydown", onGesture, true);
+  }
+  async function tryPlayAnthem(){
+    if(!anthem || anthemMuted || ringtonePlaying || document.hidden) return;
+    try{ await anthem.play(); }
+    catch(e){ armFirstGesture(); }
+  }
+  async function playRingtone(){
+    if(!ringtone) return;
+    ringtonePlaying = true;
+    if(anthem) anthem.pause();
+    try{
+      ringtone.currentTime = 0;
+      await ringtone.play();
+    }catch(e){
+      ringtonePlaying = false;
+      pendingRingtone = true;
+      armFirstGesture();
+    }
+  }
+  if(ringtone) ringtone.addEventListener("ended", () => {
+    ringtonePlaying = false;
+    tryPlayAnthem();
+  });
+  if(musicBtn) musicBtn.onclick = () => {
+    anthemMuted = !anthemMuted;
+    try{ localStorage.setItem("rishumAnthemMuted", anthemMuted ? "1" : "0"); }catch(e){}
+    updateMusicBtn();
+    if(anthemMuted){ if(anthem) anthem.pause(); }
+    else tryPlayAnthem();
+  };
+  document.addEventListener("visibilitychange", () => {
+    if(document.hidden){ if(anthem) anthem.pause(); }
+    else tryPlayAnthem();
+  });
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      const type = e.data && e.data.type;
+      if(type === "reminder-shown" || type === "play-ringtone") playRingtone();
+    });
+  }
+  window.__playRingtone = playRingtone;
+  updateMusicBtn();
+  // הגעה מלחיצה על התראה: משמיעים את הרינגטון, ואחריו את ההמנון
+  try{
+    const params = new URLSearchParams(location.search);
+    if(params.get("from") === "reminder"){
+      params.delete("from");
+      const clean = location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash;
+      history.replaceState(null, "", clean);
+      pendingRingtone = true;
+      playRingtone();
+    }else{
+      tryPlayAnthem();
+    }
+  }catch(e){ tryPlayAnthem(); }
   renderParentEvents();
   renderFaq();
   checkParentReminders();
@@ -1625,17 +1741,69 @@ function initParentApp(){
       notifyStatus.textContent = "התזכורות חסומות בהגדרות הדפדפן. אפשר להוסיף את התאריכים ליומן.";
     }
   }
-  notifyBtn.onclick = async () => {
+  // ===== הצעת תזכורות מיד בהתקנת האפליקציה =====
+  // מיד כשההתקנה מסתיימת, וגם בכניסה הראשונה מהאפליקציה המותקנת,
+  // מוצגת בראש מסך הבית הצעה להפעיל תזכורות — בלי לחפש אותה למטה.
+  // אישור ההתראות עצמו חייב לחיצה של ההורה, לפי כללי הדפדפן.
+  const remindersPrompt = $("#remindersPrompt");
+  const standaloneApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  function hideRemindersPrompt(){ if(remindersPrompt) remindersPrompt.classList.add("hidden"); }
+  function showRemindersPrompt(){
+    if(!remindersPrompt) return;
+    if("Notification" in window && Notification.permission === "granted"){
+      hideRemindersPrompt();
+      setupClosedAppReminders();
+      return;
+    }
+    remindersPrompt.classList.remove("hidden");
+    const status = $("#remindersPromptStatus");
+    if(!("Notification" in window)){
+      status.textContent = "במכשיר זה אי אפשר לקבל התראות מהאפליקציה. אפשר להוסיף את התאריכים ליומן בלחיצה אחת למטה.";
+      $("#remindersPromptEnable").disabled = true;
+    }else if(Notification.permission === "denied"){
+      status.textContent = "ההתראות חסומות בהגדרות הדפדפן. אפשר לאשר אותן בהגדרות, או להוסיף את התאריכים ליומן.";
+    }else{
+      status.textContent = "";
+    }
+    remindersPrompt.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  window.__showRemindersPrompt = showRemindersPrompt;
+  async function enableReminders(){
     try{ await Notification.requestPermission(); }catch(e){}
     refreshNotify();
     if("Notification" in window && Notification.permission === "granted"){
       const res = await setupClosedAppReminders();
+      hideRemindersPrompt();
+      try{ localStorage.removeItem("rishumRemindersPromptDismissed"); }catch(e){}
       if(!res.periodic && !res.scheduled && !("serviceWorker" in navigator))
         notifyStatus.textContent = "התזכורות פעילות. במכשיר זה מומלץ להוסיף גם את התאריכים ליומן, כדי לקבל תזכורת גם כשהאפליקציה סגורה.";
+      // אישור נשמע: הרינגטון של גני חב״ד, בלחיצת ההורה עצמו
+      playRingtone();
+    }else{
+      showRemindersPrompt();
     }
     renderNextEvent();
+  }
+  notifyBtn.onclick = enableReminders;
+  const promptEnable = $("#remindersPromptEnable"), promptLater = $("#remindersPromptLater");
+  if(promptEnable) promptEnable.onclick = enableReminders;
+  if(promptLater) promptLater.onclick = () => {
+    try{ localStorage.setItem("rishumRemindersPromptDismissed", String(Date.now())); }catch(e){}
+    hideRemindersPrompt();
   };
+  window.addEventListener("appinstalled", () => {
+    // מיד עם סיום ההתקנה — ההצעה קופצת לראש המסך
+    try{ localStorage.removeItem("rishumRemindersPromptDismissed"); }catch(e){}
+    showRemindersPrompt();
+  });
   refreshNotify();
+  // כניסה ראשונה מהאפליקציה המותקנת: ההצעה מופיעה מיד בראש המסך,
+  // אלא אם ההורה דחה אותה בשבוע האחרון או שהתזכורות כבר פעילות
+  if(standaloneApp && "Notification" in window && Notification.permission === "default"){
+    let dismissedAt = 0;
+    try{ dismissedAt = +localStorage.getItem("rishumRemindersPromptDismissed") || 0; }catch(e){}
+    if(Date.now() - dismissedAt > 7 * 24 * 60 * 60 * 1000) showRemindersPrompt();
+  }
   // התקנה כאפליקציה
   let installPrompt = null;
   const installBtn = $("#installBtn"), installHint = $("#installHint"), installIconBtn = $("#installIconBtn");
@@ -1660,6 +1828,7 @@ function initParentApp(){
             localStorage.setItem('rishumJourney', JSON.stringify(j)); }catch(e){}
           if(window.__renderJourney) window.__renderJourney();
           setupClosedAppReminders();
+          showRemindersPrompt();
         }
       }catch(e){}
       installPrompt = null; installBtn.classList.add("hidden");
@@ -1759,9 +1928,9 @@ $("#startBtn").onclick = () => {
       });
     });
   }
-  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.',contactTitle:'Contactez-nous',contactManagerMail:'E-mail du directeur',contactSecretariatMail:'E-mail du secrétariat',contactManagerPhone:'Téléphone du directeur',contactWhatsapp:'WhatsApp'};
-  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.',contactTitle:'פנו אלינו',contactManagerMail:'מייל המנהל',contactSecretariatMail:'מייל המזכירות',contactManagerPhone:'טלפון המנהל',contactWhatsapp:'וואטסאפ'};
-  var EN={subTitle:'School year 5788',homeTitle:'Welcome to Chabad Kindergartens Netanya',journeyTitle:'Seven steps to kindergarten registration',journeySub:'Two today, and the rest on registration day and after.',contactTitle:'Contact us',contactManagerMail:'Director’s email',contactSecretariatMail:'Secretariat email',contactManagerPhone:'Director’s phone',contactWhatsapp:'WhatsApp'};
+  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.',contactTitle:'Contactez-nous',contactManagerMail:'E-mail du directeur',contactSecretariatMail:'E-mail du secrétariat',contactManagerPhone:'Téléphone du directeur',contactWhatsapp:'WhatsApp',remindersPromptTitle:'L’application est installée ! 🎉',remindersPromptText:'Activez maintenant les rappels pour recevoir une alerte avec la sonnerie des jardins Habad à chaque date importante — même lorsque l’application est fermée.',remindersPromptEnable:'Activer les rappels',remindersPromptLater:'Plus tard'};
+  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.',contactTitle:'פנו אלינו',contactManagerMail:'מייל המנהל',contactSecretariatMail:'מייל המזכירות',contactManagerPhone:'טלפון המנהל',contactWhatsapp:'וואטסאפ',remindersPromptTitle:'האפליקציה הותקנה! 🎉',remindersPromptText:'הפעילו עכשיו תזכורות, כדי לקבל התראה עם רינגטון גני חב״ד על כל תאריך חשוב — גם כשהאפליקציה סגורה.',remindersPromptEnable:'הפעלת תזכורות',remindersPromptLater:'אחר כך'};
+  var EN={subTitle:'School year 5788',homeTitle:'Welcome to Chabad Kindergartens Netanya',journeyTitle:'Seven steps to kindergarten registration',journeySub:'Two today, and the rest on registration day and after.',contactTitle:'Contact us',contactManagerMail:'Director’s email',contactSecretariatMail:'Secretariat email',contactManagerPhone:'Director’s phone',contactWhatsapp:'WhatsApp',remindersPromptTitle:'The app is installed! 🎉',remindersPromptText:'Turn on reminders now to get an alert with the Chabad kindergartens ringtone for every important date — even when the app is closed.',remindersPromptEnable:'Turn on reminders',remindersPromptLater:'Later'};
   function setLang(l){
     lang=l; localStorage.setItem('rishumLang',l);
     document.documentElement.lang=l;

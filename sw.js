@@ -7,7 +7,7 @@
 // בבדיקה תקופתית ברקע (Periodic Background Sync, אנדרואיד עם
 // אפליקציה מותקנת), והוא שולח תזכורת על אירוע שהגיע זמנו —
 // בלי שההורה פתח את האפליקציה. רשימת האירועים זהה לזו שבדף.
-var CACHE = 'parents-shell-v14';
+var CACHE = 'parents-shell-v15';
 var REMIND_CACHE = 'parents-reminders-v1';
 var SHELL = [
   'index.html',
@@ -24,7 +24,9 @@ var SHELL = [
   'step-boy.jpg',
   'step-girl.jpg',
   'step-boat.jpg',
-  'step-lego.jpg'
+  'step-lego.jpg',
+  'anthem.mp3',
+  'ringtone.mp3'
 ];
 
 // זהה ל־PARENT_EVENTS שבדף: id, date, remindDays, title
@@ -41,8 +43,14 @@ var REMINDER_EVENTS = [
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) {
+      // שלד קודם; קבצי השמע גדולים, נשמרים בנפרד בלי לעכב את ההתקנה
+      var shell = SHELL.filter(function (f) { return f.slice(-4) !== '.mp3'; });
+      return c.addAll(shell).then(function () {
+        return Promise.all(SHELL.filter(function (f) { return f.slice(-4) === '.mp3'; })
+          .map(function (f) { return c.add(f).catch(function () {}); }));
+      });
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -54,6 +62,7 @@ self.addEventListener('activate', function (e) {
         return (k === CACHE || k === REMIND_CACHE) ? null : caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
+      .then(function () { return checkReminders(); })
   );
 });
 
@@ -63,6 +72,8 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   var file = url.pathname.split('/').pop() || 'index.html';
   if (SHELL.indexOf(file) === -1) return;
+  // בקשות טווח של נגן השמע הולכות ישר לרשת, כדי לא לשבור את הניגון
+  if (e.request.headers.get('range')) return;
   e.respondWith(
     fetch(e.request).then(function (res) {
       var copy = res.clone();
@@ -142,11 +153,25 @@ function checkReminders() {
         tag: 'rishum-' + key,
         dir: 'rtl',
         lang: 'he',
-        data: {url: 'index.html'}
+        // צליל רינגטון גני חב״ד: דפדפן שתומך ישמיע אותו; כשהאפליקציה
+        // פתוחה הדף משמיע אותו בעצמו. כשהיא סגורה לגמרי הטלפון קובע
+        // את הצליל מהגדרות ההתראות שלו.
+        sound: 'ringtone.mp3',
+        vibrate: [200, 100, 200],
+        silent: false,
+        data: {url: 'index.html?from=reminder'}
       }).catch(function () {}));
     });
     return Promise.all(jobs).then(function () {
-      return writeState(state).then(function () { return jobs.length; });
+      return writeState(state).then(function () {
+        if (!jobs.length) return 0;
+        // אם האפליקציה פתוחה, הדף משמיע את רינגטון גני חב״ד
+        return self.clients.matchAll({type: 'window', includeUncontrolled: true})
+          .then(function (list) {
+            list.forEach(function (c) { c.postMessage({type: 'reminder-shown'}); });
+            return jobs.length;
+          }).catch(function () { return jobs.length; });
+      });
     });
   });
 }
@@ -189,17 +214,27 @@ self.addEventListener('push', function (e) {
     badge: 'icon-192.png',
     dir: 'rtl',
     lang: 'he',
-    data: {url: 'index.html'}
+    sound: 'ringtone.mp3',
+    vibrate: [200, 100, 200],
+    silent: false,
+    data: {url: 'index.html?from=reminder'}
+  }).then(function () {
+    return self.clients.matchAll({type: 'window', includeUncontrolled: true});
+  }).then(function (list) {
+    list.forEach(function (c) { c.postMessage({type: 'reminder-shown'}); });
   }));
 });
 
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var target = (e.notification.data && e.notification.data.url) || 'index.html';
+  var target = (e.notification.data && e.notification.data.url) || 'index.html?from=reminder';
   e.waitUntil(
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(function (list) {
       for (var i = 0; i < list.length; i++) {
-        if ('focus' in list[i]) return list[i].focus();
+        if ('focus' in list[i]) {
+          list[i].postMessage({type: 'play-ringtone'});
+          return list[i].focus();
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(target);
     })
