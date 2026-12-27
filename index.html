@@ -73,6 +73,18 @@ body{padding-bottom:76px}
 .home-hero h2{border:0;font-size:26px;margin-bottom:4px}
 .next-event{background:var(--soft);border:2px solid var(--turq);border-radius:12px;padding:12px;margin:12px 0;font-weight:bold;color:var(--purple)}
 .next-event.remind{background:#fff7d6;border-color:#e6c200;color:var(--ink)}
+/* הקרוב כשעון עצר: ספירה לאחור בספרות */
+.countdown-head{font-size:19px;line-height:1.35}
+.countdown-date{font-size:15px;font-weight:normal;color:#444;margin-top:2px}
+.countdown-digits{direction:ltr;display:flex;justify-content:center;align-items:flex-start;gap:6px;margin-top:12px}
+.countdown-unit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.countdown-num{min-width:62px;padding:8px 6px;border-radius:12px;background:var(--purple);color:#fff;font-size:34px;line-height:1;font-weight:bold;font-variant-numeric:tabular-nums;letter-spacing:1px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+.next-event.remind .countdown-num{background:#8a6d00}
+.countdown-label{font-size:13px;font-weight:bold;color:var(--purple)}
+.next-event.remind .countdown-label{color:#6b5600}
+.countdown-sep{font-size:30px;line-height:1.35;font-weight:bold;color:var(--purple)}
+.next-event.remind .countdown-sep{color:#6b5600}
+@media(max-width:420px){.countdown-digits{gap:4px}.countdown-num{min-width:52px;font-size:28px;padding:7px 4px}.countdown-sep{font-size:25px}.countdown-head{font-size:17px}}
 .home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media(max-width:640px){.home-actions{grid-template-columns:1fr}}
 .btn-soft{background:#fff;color:var(--purple);border:2px solid var(--purple);width:100%}
@@ -109,11 +121,13 @@ details.faq p{margin:8px 0 2px}
 /* שיפור: סגנון חם, צעדים, צרפתית */
 body{background:linear-gradient(180deg,#fdf2f8,#FAF9FC 320px)}
 header{border-bottom:0;background:transparent}
-.hero-img{display:block;width:100%;max-height:420px;object-fit:cover;object-position:36% 28%;border-radius:18px;margin:10px 0}
-.hero-cap{font-size:24px;font-weight:bold;color:var(--pink)}
-.lang-row{display:flex;justify-content:center;gap:8px;margin-top:10px}
-.lang-row button{background:#fff;color:var(--purple);border:2px solid var(--purple);padding:8px 18px;border-radius:999px;font-size:15px}
-.lang-row button.on{background:var(--purple);color:#fff}
+header{position:relative}
+.lang-switch{position:absolute;top:12px;left:12px;z-index:60;text-align:left}
+.lang-globe{display:flex;align-items:center;gap:6px;background:#fff;color:var(--purple);border:2px solid var(--purple);padding:7px 12px;border-radius:999px;font-size:15px;line-height:1}
+.lang-globe svg{width:20px;height:20px;flex:none}
+.lang-menu{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:2px solid var(--soft);border-radius:14px;box-shadow:0 6px 20px rgba(91,45,144,.18);padding:6px;min-width:140px}
+.lang-menu button{display:block;width:100%;background:none;color:var(--ink);padding:10px 14px;border-radius:10px;font-size:16px;text-align:left}
+.lang-menu button.on{background:var(--purple);color:#fff}
 /* כרטיסי צעדים בסגנון הדוגמה: תמונה בצד, מספר, תג תאריך, כותרת, הסבר וכפתור */
 #journeyCard{background:linear-gradient(180deg,#efe9f7,#e6f0fa);border:0;box-shadow:none}
 #journeyCard h2{border:0;text-align:center;font-size:24px;margin-bottom:2px}
@@ -126,7 +140,7 @@ header{border-bottom:0;background:transparent}
 .journey-media img[src="step-girl.jpg"]{object-position:45% 20%}
 .journey-media img[src="step-boat.jpg"]{object-position:55% 58%}
 .journey-media img[src="step-lego.jpg"]{object-position:35% 24%}
-.journey-num{position:absolute;top:14px;inset-inline-start:14px;width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
+.journey-num{position:absolute;bottom:14px;inset-inline-start:14px;width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:2}
 .journey-step.done .journey-num{background:var(--green);color:#fff}
 .journey-step.done .journey-media img{filter:saturate(.55)}
 .journey-body{flex:1;padding:20px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -152,24 +166,36 @@ html[dir=ltr] .journey-step{text-align:left}
 html[dir=ltr] .contact-body{direction:ltr;text-align:left}
 html[dir=ltr] .contact-value{text-align:left}
 @media(max-width:520px){.contact-row img{flex-basis:72px;width:72px}}
-/* דברי הרבי בראש אפליקציית ההורים */
-.rebbe-card{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#fff,#f6f1fb);border:2px solid var(--soft)}
-.rebbe-card img{display:block;flex:0 0 190px;width:190px;max-width:42vw;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:16px}
-.rebbe-quote{margin:0;text-align:right}
+/* דברי הרבי בראש אפליקציית ההורים: מסגרת אחת, תמונה מימין וכיתוב משמאל */
+.rebbe-card{display:flex;direction:rtl;align-items:stretch;padding:0;overflow:hidden;background:linear-gradient(135deg,#fff,#f6f1fb);border:2px solid var(--soft);border-radius:22px}
+.rebbe-card img{display:block;flex:0 0 36%;width:36%;min-height:300px;object-fit:cover;object-position:45% 22%;border-left:2px solid var(--soft)}
+.rebbe-quote{flex:1;margin:0;padding:24px 22px;display:flex;align-items:center;text-align:right}
 .rebbe-quote p{margin:0;font-size:21px;line-height:1.65;color:var(--purple);font-weight:bold}
 .rebbe-quote .source{display:block;margin-top:8px;font-size:15px;color:#666;font-weight:normal}
-@media(max-width:640px){.rebbe-card{flex-direction:column;text-align:center}.rebbe-card img{flex:none;width:230px;max-width:72vw}.rebbe-quote{text-align:center}.rebbe-quote p{font-size:19px}}
+@media(max-width:640px){.rebbe-card img{flex-basis:38%;width:38%;min-height:250px;object-position:45% 50%}.rebbe-quote{padding:18px 16px}.rebbe-quote p{font-size:18px;line-height:1.55}.rebbe-quote .source{font-size:13px}}
+@media(max-width:380px){.rebbe-card img{flex-basis:36%;width:36%;min-height:235px}.rebbe-quote{padding:16px 13px}.rebbe-quote p{font-size:16px}}
 </style>
 </head>
 <body>
 <header>
+  <div class="lang-switch">
+    <button type="button" class="lang-globe" id="langGlobe" aria-haspopup="true" aria-expanded="false" aria-label="החלפת שפה / Change language">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+      <span id="langCurrent">עברית</span>
+    </button>
+    <div class="lang-menu hidden" id="langMenu" role="menu">
+      <button type="button" id="langHe" class="on" role="menuitem">עברית</button>
+      <button type="button" id="langFr" role="menuitem">Français</button>
+      <button type="button" id="langEn" role="menuitem">English</button>
+    </div>
+  </div>
   <div class="bsd">בס"ד</div>
   <div class="logos">
     <img class="main" src="logo-main.jpeg" alt="גני חב״ד נתניה">
     <img class="sec" src="logo-secondary.jpg" alt="">
   </div>
   <h1>רישום לגני חב״ד נתניה</h1>
-  <p class="sub" id="subTitle">שנת הלימודים תשפ״ח</p><div class="lang-row"><button type="button" id="langHe" class="on">עברית</button><button type="button" id="langFr">Français</button></div>
+  <p class="sub" id="subTitle">שנת הלימודים תשפ״ח</p>
 </header>
 <main>
 
@@ -183,7 +209,7 @@ html[dir=ltr] .contact-value{text-align:left}
     </section>
 
     <section class="card home-hero" id="homeHero">
-      <h2 id="homeTitle">ברוכים הבאים לגני חב״ד נתניה</h2><p class="hero-cap" id="heroCap">ככה זה כשאוהבים</p><img class="hero-img" src="hero-boy.jpg" alt="ילד בגן חב״ד">
+      <h2 id="homeTitle">ברוכים הבאים לגני חב״ד נתניה</h2>
       <p>רישום לשנת הלימודים תשפ״ח, תאריכים חשובים, תזכורות ושאלות ותשובות — הכול במקום אחד.</p>
       <div class="next-event" id="nextEvent">טוען תאריכים...</div>
       <button type="button" class="btn-start" id="homeRegisterBtn" disabled>בודק...</button>
@@ -1298,16 +1324,56 @@ function renderParentEvents(){
   });
   renderNextEvent();
 }
+let countdownTimer = null;
 function renderNextEvent(){
   const box = $("#nextEvent");
   if(!box) return;
+  if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
   const upcoming = PARENT_EVENTS.filter(ev => daysUntil(ev.date) >= 0);
-  if(!upcoming.length){ box.textContent = "שנת הלימודים תשפ״ח החלה. בהצלחה רבה!"; return; }
+  if(!upcoming.length){
+    box.classList.remove("remind");
+    box.removeAttribute("role"); box.removeAttribute("aria-label");
+    box.textContent = "שנת הלימודים תשפ״ח החלה. בהצלחה רבה!";
+    return;
+  }
   const ev = upcoming[0], days = daysUntil(ev.date);
   const reminding = ev.remindDays > 0 && days <= ev.remindDays;
   box.classList.toggle("remind", reminding);
-  box.textContent = (reminding ? "תזכורת: " : "הקרוב: ") + ev.title + " — " +
-    weekdayName(ev.date) + ", " + fmtDate(ev.date) + " (" + hebrewDate(ev.date) + "), " + inDaysText(days) + ".";
+  box.setAttribute("role", "timer");
+  // שעון עצר עם ספרות: ספירה לאחור עד תחילת יום האירוע, מתעדכנת כל שנייה.
+  const units = [["ימים","days"],["שעות","hours"],["דקות","minutes"],["שניות","seconds"]];
+  box.innerHTML =
+    '<div class="countdown-head">' + (reminding ? "תזכורת: " : "הקרוב: ") + ev.title + "</div>" +
+    '<div class="countdown-date">' + weekdayName(ev.date) + ", " + fmtDate(ev.date) +
+      " (" + hebrewDate(ev.date) + ") · " + inDaysText(days) + "</div>" +
+    '<div class="countdown-digits" aria-hidden="true">' +
+      units.map((u, i) =>
+        (i ? '<div class="countdown-sep">:</div>' : "") +
+        '<div class="countdown-unit"><div class="countdown-num" data-count="' + u[1] + '">00</div>' +
+        '<div class="countdown-label">' + u[0] + "</div></div>"
+      ).join("") +
+    "</div>";
+  const target = parseDateOnly(ev.date).getTime();
+  function tick(){
+    if(daysUntil(ev.date) < 0){ renderNextEvent(); return; }
+    let remain = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    const values = {
+      days: Math.floor(remain / 86400),
+      hours: Math.floor(remain % 86400 / 3600),
+      minutes: Math.floor(remain % 3600 / 60),
+      seconds: remain % 60
+    };
+    units.forEach(u => {
+      const el = box.querySelector('[data-count="' + u[1] + '"]');
+      if(el) el.textContent = String(values[u[1]]).padStart(2, "0");
+    });
+    box.setAttribute("aria-label",
+      (reminding ? "תזכורת: " : "הקרוב: ") + ev.title + ", " + fmtDate(ev.date) + ", " +
+      values.days + " ימים, " + values.hours + " שעות, " +
+      values.minutes + " דקות ו־" + values.seconds + " שניות.");
+  }
+  tick();
+  countdownTimer = setInterval(tick, 1000);
 }
 function icsEscape(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
 function downloadIcs(events){
@@ -1521,18 +1587,19 @@ $("#startBtn").onclick = () => {
 </script>
 
 <script>
-// ===== שיפור: צעדים ובוצע, צרפתית עם כתיבה בעברית =====
+// ===== שיפור: צעדים ובוצע, צרפתית ואנגלית עם כתיבה בעברית =====
 (function(){
   var JOURNEY=[
-    {id:'install',img:'step-boy.jpg',action:'install',he:['היום','מתקינים את האפליקציה','מוסיפים אותה למסך הבית של הטלפון. היא נשארת אצלכם לכל המוסדות.','התקנת האפליקציה'],fr:['Aujourd’hui','Installer l’application','Ajoutez-la à l’écran d’accueil du téléphone. Elle reste chez vous pour toutes les institutions.','Installer l’application']},
-    {id:'form',img:'step-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29.12)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29.12','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription']},
-    {id:'pay',img:'step-boat.jpg',action:'faq',he:['אחרי שליחת הטופס','משלמים את המקדמה','אחרי השליחה מתקבל קישור תשלום במסך התודה ובמייל.','שאלות על התשלום'],fr:['Après l’envoi du formulaire','Payer l’avance','Après l’envoi, un lien de paiement arrive sur l’écran de remerciement et par e-mail.','Questions sur le paiement']},
-    {id:'nispach',img:'step-lego.jpg',action:'faq',he:['אחרי תשלום המקדמה','מקבלים את נספח ד׳','נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום, כדי להעלותו לאתר העירייה. זהו מסמך חובה ברישום בעירייה.','מהו נספח ד׳?'],fr:['Après le paiement de l’avance','Recevoir l’annexe D','L’annexe D vous sera envoyée par e-mail après l’inscription, pour la déposer sur le site de la mairie. C’est un document obligatoire.','Qu’est-ce que l’annexe D ?']},
-    {id:'city',img:'step-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10–30.01)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10 au 30.01','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates']},
-    {id:'place',img:'step-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01.04)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01.04','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates']},
-    {id:'year',img:'step-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01.09)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01.09','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates']}
+    {id:'install',img:'step-boy.jpg',action:'install',he:['היום','מתקינים את האפליקציה','מוסיפים אותה למסך הבית של הטלפון. היא נשארת אצלכם לכל המוסדות.','התקנת האפליקציה'],fr:['Aujourd’hui','Installer l’application','Ajoutez-la à l’écran d’accueil du téléphone. Elle reste chez vous pour toutes les institutions.','Installer l’application'],en:['Today','Install the app','Add it to your phone’s home screen. It stays with you for all the institutions.','Install the app']},
+    {id:'form',img:'step-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29.12)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29.12','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription'],en:['From today until 29.12','Fill in the family details','Internal registration opens on Tuesday, 29/12/2026. Fill in the child and parents’ details, kindergarten choice, health, documents and signature.','Start registration']},
+    {id:'pay',img:'step-boat.jpg',action:'faq',he:['אחרי שליחת הטופס','משלמים את המקדמה','אחרי השליחה מתקבל קישור תשלום במסך התודה ובמייל.','שאלות על התשלום'],fr:['Après l’envoi du formulaire','Payer l’avance','Après l’envoi, un lien de paiement arrive sur l’écran de remerciement et par e-mail.','Questions sur le paiement'],en:['After submitting the form','Pay the advance','After submitting, a payment link appears on the thank-you screen and by email.','Questions about payment']},
+    {id:'nispach',img:'step-lego.jpg',action:'faq',he:['אחרי תשלום המקדמה','מקבלים את נספח ד׳','נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום, כדי להעלותו לאתר העירייה. זהו מסמך חובה ברישום בעירייה.','מהו נספח ד׳?'],fr:['Après le paiement de l’avance','Recevoir l’annexe D','L’annexe D vous sera envoyée par e-mail après l’inscription, pour la déposer sur le site de la mairie. C’est un document obligatoire.','Qu’est-ce que l’annexe D ?'],en:['After paying the advance','Receive Appendix D','Appendix D will be sent to you by email after registration is complete, to upload to the municipality website. It is a required document for municipal registration.','What is Appendix D?']},
+    {id:'city',img:'step-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10–30.01)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10 au 30.01','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates'],en:['10–30.01','Register with the municipality too','Register on the municipality website as well, with Appendix D. The link arrives after registration and by email.','All the dates']},
+    {id:'place',img:'step-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01.04)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01.04','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates'],en:['01.04','Kindergarten placement','Placement begins on 01/04/2027. An acceptance confirmation will be sent by email.','All the dates']},
+    {id:'year',img:'step-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01.09)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01.09','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates'],en:['01.09','Start of the school year','01/09/2027. Best of luck!','All the dates']}
   ];
   var lang=localStorage.getItem('rishumLang')||'he';
+  if(['he','fr','en'].indexOf(lang)===-1)lang='he';
   var done={}; try{done=JSON.parse(localStorage.getItem('rishumJourney')||'{}')}catch(e){}
   function autoDone(){
     // מסומן לבד: התקנה כשהאפליקציה פתוחה מהטלפון, וטופס ומקדמה אחרי שליחה מוצלחת
@@ -1561,7 +1628,7 @@ $("#startBtn").onclick = () => {
     var el=document.getElementById('journeyList'); if(!el)return;
     el.innerHTML=JOURNEY.map(function(st,i){
       var t=st[lang]||st.he, isDone=!!done[st.id];
-      return '<div class="journey-step'+(isDone?' done':'')+'"><div class="journey-media"><img src="'+st.img+'" alt=""><div class="journey-num">'+(isDone?'✓':(i+1))+'</div></div><div class="journey-body"><span class="journey-tag'+(i===0?' soon':'')+'">'+t[0]+'</span><div class="journey-title">'+t[1]+'</div><div class="journey-note">'+t[2]+'</div><button type="button" class="journey-btn" data-journey-action="'+st.action+'">'+t[3]+'</button><label class="journey-check"><input type="checkbox" data-journey="'+st.id+'"'+(isDone?' checked':'')+'> '+(lang==='fr'?'Fait':'בוצע')+'</label></div></div>';
+      return '<div class="journey-step'+(isDone?' done':'')+'"><div class="journey-media"><img src="'+st.img+'" alt=""><div class="journey-num">'+(isDone?'✓':(i+1))+'</div></div><div class="journey-body"><span class="journey-tag'+(i===0?' soon':'')+'">'+t[0]+'</span><div class="journey-title">'+t[1]+'</div><div class="journey-note">'+t[2]+'</div><button type="button" class="journey-btn" data-journey-action="'+st.action+'">'+t[3]+'</button><label class="journey-check"><input type="checkbox" data-journey="'+st.id+'"'+(isDone?' checked':'')+'> '+(lang==='fr'?'Fait':lang==='en'?'Done':'בוצע')+'</label></div></div>';
     }).join('');
     el.querySelectorAll('[data-journey-action]').forEach(function(btn){
       btn.addEventListener('click',function(){journeyAction(btn.dataset.journeyAction);});
@@ -1573,23 +1640,35 @@ $("#startBtn").onclick = () => {
       });
     });
   }
-  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',heroCap:'C’est ainsi quand on aime',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.',contactTitle:'Contactez-nous',contactManagerMail:'E-mail du directeur',contactSecretariatMail:'E-mail du secrétariat',contactManagerPhone:'Téléphone du directeur',contactWhatsapp:'WhatsApp'};
-  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',heroCap:'ככה זה כשאוהבים',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.',contactTitle:'פנו אלינו',contactManagerMail:'מייל המנהל',contactSecretariatMail:'מייל המזכירות',contactManagerPhone:'טלפון המנהל',contactWhatsapp:'וואטסאפ'};
+  var FR={subTitle:'Année scolaire 5788',homeTitle:'Bienvenue aux jardins Habad de Netanya',journeyTitle:'Sept étapes pour l’inscription',journeySub:'Deux aujourd’hui, les autres le jour de l’inscription et après.',contactTitle:'Contactez-nous',contactManagerMail:'E-mail du directeur',contactSecretariatMail:'E-mail du secrétariat',contactManagerPhone:'Téléphone du directeur',contactWhatsapp:'WhatsApp'};
+  var HE={subTitle:'שנת הלימודים תשפ״ח',homeTitle:'ברוכים הבאים לגני חב״ד נתניה',journeyTitle:'שבעה צעדים לרישום לגנים',journeySub:'שניים היום, והשאר ביום הרישום ואחריו.',contactTitle:'פנו אלינו',contactManagerMail:'מייל המנהל',contactSecretariatMail:'מייל המזכירות',contactManagerPhone:'טלפון המנהל',contactWhatsapp:'וואטסאפ'};
+  var EN={subTitle:'School year 5788',homeTitle:'Welcome to Chabad Kindergartens Netanya',journeyTitle:'Seven steps to kindergarten registration',journeySub:'Two today, and the rest on registration day and after.',contactTitle:'Contact us',contactManagerMail:'Director’s email',contactSecretariatMail:'Secretariat email',contactManagerPhone:'Director’s phone',contactWhatsapp:'WhatsApp'};
   function setLang(l){
     lang=l; localStorage.setItem('rishumLang',l);
-    document.documentElement.lang=l==='fr'?'fr':'he';
+    document.documentElement.lang=l;
     // כתיבה רק בעברית: הטופס והשאלות נשארים בעברית ומימין לשמאל
     var form=document.getElementById('form'); if(form){form.dir='rtl';form.lang='he';}
     var chat=document.getElementById('chatInput'); if(chat){chat.dir='rtl';chat.lang='he';}
     document.querySelectorAll('#form input, #form textarea, #chatInput').forEach(function(i){i.dir='rtl';});
-    var dict=l==='fr'?FR:HE;
+    var dict=l==='fr'?FR:l==='en'?EN:HE;
     Object.keys(dict).forEach(function(id){var e=document.getElementById(id); if(e)e.textContent=dict[id];});
     document.getElementById('langHe').classList.toggle('on',l==='he');
     document.getElementById('langFr').classList.toggle('on',l==='fr');
+    document.getElementById('langEn').classList.toggle('on',l==='en');
+    document.getElementById('langCurrent').textContent=l==='fr'?'Français':l==='en'?'English':'עברית';
     renderJourney();
   }
-  document.getElementById('langHe').addEventListener('click',function(){setLang('he')});
-  document.getElementById('langFr').addEventListener('click',function(){setLang('fr')});
+  var langMenu=document.getElementById('langMenu'), langGlobe=document.getElementById('langGlobe');
+  function closeLangMenu(){ langMenu.classList.add('hidden'); langGlobe.setAttribute('aria-expanded','false'); }
+  langGlobe.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=langMenu.classList.toggle('hidden')===false;
+    langGlobe.setAttribute('aria-expanded',open?'true':'false');
+  });
+  document.addEventListener('click',function(e){ if(!langMenu.contains(e.target))closeLangMenu(); });
+  document.getElementById('langHe').addEventListener('click',function(){setLang('he');closeLangMenu();});
+  document.getElementById('langFr').addEventListener('click',function(){setLang('fr');closeLangMenu();});
+  document.getElementById('langEn').addEventListener('click',function(){setLang('en');closeLangMenu();});
   window.__renderJourney=function(){ try{done=JSON.parse(localStorage.getItem('rishumJourney')||'{}')}catch(e){} renderJourney(); };
   window.addEventListener('appinstalled',function(){ done.install=true; localStorage.setItem('rishumJourney',JSON.stringify(done)); renderJourney(); });
   setLang(lang);
