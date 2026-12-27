@@ -533,14 +533,15 @@ const GARDENS = [
   {name:"הריי״צ",      symbol:"814095", teacher:"חיה סממה", address:"דניאל 40",     gender:"בנים",  ages:[5]},
   {name:"חנה",         symbol:"776849", teacher:"בורוכוב רחל", address:"שמורק 26",     gender:"בנות",  ages:[5]},
   {name:"אית״ן חב״ד",  symbol:"777151", teacher:"גולדי לויוב", address:"גולדה מאיר 24",gender:"בנות",  ages:[4,5]},
-  {name:"הר' דרייפוס", symbol:"443333", teacher:"יוכבד זלמנוביץ", mukshar:true, address:"גרונר 9א",     gender:"מעורב", ages:[3,4]},
+  {name:"הר' דרייפוס", symbol:"443333", teacher:"יוכבד זלמנוביץ", mukshar:true, address:"מרכז העיר - יהיה שינוי מבנה", gender:"מעורב", ages:[3,4]},
   {name:"השמחה",       symbol:"757765", teacher:"איידי שטמר", mukshar:true, address:"נורדאו 16",    gender:"בנות",  ages:[3,4]},
   {name:"נרות להאיר",  symbol:"776815", teacher:"חוי כץ", address:"גורדון 42",    gender:"בנים",  ages:[5]},
   {name:"המעיינות",    symbol:"377663", teacher:"רחל לאה טורונטו", mukshar:true, address:"מסריק 13",     gender:"בנות",  ages:[4,5]},
   {name:"הגאולה",      symbol:"377671", teacher:"רבקי לוי", mukshar:true, address:"מסריק 13",     gender:"בנות",  ages:[3,4]},
   {name:"האורות",      symbol:"472175", teacher:"קריינדי מאשינסקי", mukshar:true, address:"רבי עקיבא 58", gender:"בנים",  ages:[3,4]},
-  {name:"לוי יצחק",    symbol:"716977", teacher:"מכאלה סעדון", mukshar:true, address:"בר אילן 56",   gender:"מעורב", ages:[3,4]},
-  {name:"ואהבת",       symbol:"814079", teacher:"מושקי קאליש", address:"אריק לביא 44", gender:"מעורב", ages:[3,4]}
+  {name:"ואהבת",       symbol:"814079", teacher:"מושקי קאליש", address:"אריק לביא 44", gender:"מעורב", ages:[3,4]},
+  {name:"גן חדש, קריית השרון - חב״ד חדש", symbol:"770771", teacher:"", address:"קריית השרון", gender:"מעורב", ages:[3,4]},
+  {name:"גן חדש, עיר ימים/פולג - חב״ד חדש", symbol:"770772", teacher:"", address:"עיר ימים/פולג", gender:"מעורב", ages:[4,5]}
 ];
 // תשלומים
 const PAY = {advance:200, afterAdvance:250, fee:2.5, melamedMonthly:140, cultureMonthly:100,
@@ -875,7 +876,8 @@ function suitableGardens(){
   return GARDENS.filter(g => g.ages.includes(age) && (g.gender === want || g.gender === "מעורב"));
 }
 function gardenLabel(g){
-  return `${g.name} (סמל ${g.symbol}, גננת תשפ״ז: ${g.teacher}) — ${g.address}` + (fullGardens.has(g.symbol) ? " — הגן מלא" : "");
+  const teacher = g.teacher ? `, גננת תשפ״ז: ${g.teacher}` : "";
+  return `${g.name} (סמל ${g.symbol}${teacher}) — ${g.address}` + (fullGardens.has(g.symbol) ? " — הגן מלא" : "");
 }
 function fillGardenSelects(){
   const list = suitableGardens();
@@ -1577,7 +1579,8 @@ function botAnswer(question){
   const garden = GARDENS.find(g => q.includes(botNormalize(g.name)));
   if(garden && (q.includes("גן") || q.includes("כתובת") || q.includes("איפה") || q.includes("גננת")))
     return "גן " + garden.name + " (סמל " + garden.symbol + "), " + garden.address + " נתניה. " +
-      garden.gender + ", גילאי " + garden.ages.join("–") + ". הגננת בתשפ״ז: " + garden.teacher + ".";
+      garden.gender + ", גילאי " + garden.ages.join("–") + "." +
+      (garden.teacher ? " הגננת בתשפ״ז: " + garden.teacher + "." : "");
   if(q.includes("רשימת הגנים") || q.includes("אילו גנים") || q.includes("כל הגנים"))
     return "הגנים:\n" + GARDENS.map(g => "• " + g.name + " — " + g.address + " (" + g.gender + ", גילאי " + g.ages.join("–") + ")").join("\n");
   let best = null, bestScore = 0;
