@@ -61,6 +61,8 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
 .intro ul,.intro ol{margin:6px 0;padding-inline-start:22px}.intro li{margin:4px 0}
 .alert{background:#fff7d6;border:2px solid #e6c200;border-radius:12px;padding:12px;margin:12px 0;font-weight:bold}
 .btn-start{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;width:100%;font-size:22px;padding:16px;margin-top:16px}
+/* כשהרישום סגור (או טרם ידוע אם פתוח): הכפתור אפור, עם תאריך הפתיחה — בלי "בודק" */
+.btn-start.is-closed{background:#9e9e9e;color:#fff;opacity:1;cursor:not-allowed;box-shadow:none}
 .age-box{background:var(--soft);border-radius:10px;padding:12px;font-weight:bold;color:var(--purple)}
 .closed{text-align:center;padding:34px 22px}
 .closed h2{border:0;font-size:26px}
@@ -227,7 +229,7 @@ html[dir=ltr] .contact-value{text-align:left}
       <h2 id="homeTitle">ברוכים הבאים לגני חב״ד נתניה</h2>
       <p>רישום לשנת הלימודים תשפ״ח, תאריכים חשובים, תזכורות ושאלות ותשובות — הכול במקום אחד.</p>
       <div class="next-event" id="nextEvent">טוען תאריכים...</div>
-      <button type="button" class="btn-start" id="homeRegisterBtn" disabled>בודק...</button>
+      <button type="button" class="btn-start is-closed" id="homeRegisterBtn" disabled>הרישום ייפתח ביום שלישי, 29/12/2026</button>
       <div class="home-actions">
         <button type="button" class="btn-cal" id="addAllCalBtn">הוספת כל התזכורות ליומן</button>
         <button type="button" class="btn-soft hidden" id="installBtn">התקנת האפליקציה בטלפון</button>
@@ -331,7 +333,7 @@ html[dir=ltr] .contact-value{text-align:left}
       <li>הנהלת הגנים תעשה את מירב המאמצים לשבץ את הילדים לגן המבוקש על ידכם. השיבוץ בפועל לגנים יחל לאחר 01/04/2027, ואנו עושים את מירב המאמצים להיענות לבקשות ההורים.</li>
     </ul>
     <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
-    <button type="button" class="btn-start" id="startBtn" disabled>בודק...</button>
+    <button type="button" class="btn-start is-closed" id="startBtn" disabled>הרישום ייפתח ביום שלישי, 29/12/2026</button>
     <button type="button" class="btn-soft" id="backHomeBtn" style="margin-top:10px">חזרה למסך הבית</button>
   </section>
 
@@ -875,15 +877,19 @@ function applySiteState(){
     form.classList.add("hidden");
     $("#homeView").classList.remove("hidden");
   }
+  // בלי "בודק": עד שהשרת מאשר שהרישום פתוח, הכפתורים אפורים
+  // וכתוב עליהם מתי הרישום ייפתח. כשהאתר פתוח — צבעי המותג כרגיל.
+  const open = siteOpen === true;
   const btn = $("#startBtn");
-  btn.disabled = siteOpen === null;
-  btn.textContent = siteOpen === null ? "בודק..."
+  btn.disabled = !open;
+  btn.classList.toggle("is-closed", !open);
+  btn.textContent = !open ? "הרישום ייפתח ביום שלישי, 29/12/2026"
     : (hasDraft() ? "להמשך הרישום" : "לרישום");
   const homeBtn = $("#homeRegisterBtn");
   if(homeBtn){
-    homeBtn.disabled = siteOpen !== true;
-    homeBtn.textContent = siteOpen === null ? "בודק..."
-      : closed ? "הרישום ייפתח ביום שלישי, 29/12/2026"
+    homeBtn.disabled = !open;
+    homeBtn.classList.toggle("is-closed", !open);
+    homeBtn.textContent = !open ? "הרישום ייפתח ביום שלישי, 29/12/2026"
       : (hasDraft() ? "להמשך הרישום" : "לרישום לגן");
   }
 }
@@ -1049,7 +1055,7 @@ $("#nextBtn").onclick = async () => {
   if(step === 1){
     // בדיקת כפילות מוקדמת: ילד שכבר רשום נעצר כבר כאן
     const btn = $("#nextBtn"), old = btn.textContent;
-    btn.disabled = true; btn.textContent = "בודק...";
+    btn.disabled = true; btn.textContent = "רגע...";
     try{
       const r = await fetch(SCRIPT_URL, {method:"POST",
         headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -1688,6 +1694,7 @@ renderSteps();
 applySiteState();
 loadFullGardens();
 $("#startBtn").onclick = () => {
+  if(siteOpen !== true) return;
   $("#homeView").classList.add("hidden");
   $("#intro").classList.add("hidden");
   $("#stepsBar").classList.remove("hidden");
