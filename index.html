@@ -927,17 +927,18 @@ function hasDraft(){
   try{ return !!localStorage.getItem(DRAFT_KEY); }catch(e){ return false; }
 }
 async function loadFullGardens(){
-  if(!SCRIPT_URL){ siteOpen = true; applySiteState(); return; }
+  // סגור כברירת מחדל: הטופס נפתח רק כשהשרת מאשר במפורש שהרישום פתוח.
+  // תקלת רשת או תשובה בלי siteOpen לא פותחות את הרישום.
+  if(!SCRIPT_URL){ siteOpen = false; applySiteState(); return; }
   try{
     const r = await fetch(SCRIPT_URL + "?action=gardens");
     const d = await r.json();
     if(d && d.ok){
       fullGardens = new Set(d.full || []);
-      // שרת ישן בלי siteOpen נחשב פתוח; השרת חוסם שליחה כשהאתר סגור
-      siteOpen = d.siteOpen !== false;
+      siteOpen = d.siteOpen === true;
     }
   }catch(e){}
-  if(siteOpen === null) siteOpen = true; // תקלת רשת: לא חוסמים, השרת בודק בשליחה
+  if(siteOpen === null) siteOpen = false;
   applySiteState();
   fillGardenSelects();
 }
@@ -1204,6 +1205,11 @@ function fileToBase64(file){
 }
 form.addEventListener("submit", async e => {
   e.preventDefault();
+  if(siteOpen !== true){
+    const m = $("#msg"); m.className = "bad";
+    m.textContent = "הרישום טרם נפתח. הרישום ייפתח ביום שלישי, 29/12/2026.";
+    return;
+  }
   const btn = $("#sendBtn");
   if(btn.disabled) return;
   btn.disabled = true; btn.textContent = "מכין קובץ...";

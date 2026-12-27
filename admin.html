@@ -229,7 +229,14 @@ async function loadAll(){
   fullGardens = new Set(d.full || []);
   autoFull = new Set(d.autoFull || []);
   gardenCounts = d.counts || {};
-  renderSiteState(d.siteOpen === true);
+  if(typeof d.siteOpen === "boolean"){
+    renderSiteState(d.siteOpen);
+  }else{
+    // שרת ישן שלא מחזיר מצב אתר: לא מנחשים "סגור" ולא מאפשרים מתג
+    $("#siteOpenToggle").disabled = true;
+    $("#siteStateBadge").textContent = "מצב לא ידוע";
+    $("#siteStatus").textContent = "השרת לא החזיר את מצב האתר. נא לרענן, ואם זה חוזר — לעדכן את השרת.";
+  }
   renderList(); renderToggles();
 }
 function filtered(){
