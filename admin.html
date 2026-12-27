@@ -53,6 +53,10 @@ th{background:#f6f1fb;color:var(--purple)}
 .opt-wa{background:#25D366}.opt-mail{background:var(--turq)}
 .opt-copy{background:var(--purple)}.opt-share{background:var(--pink)}
 .share-url{direction:ltr;text-align:left;word-break:break-all;background:#faf7fd;border:1.5px solid #e5dcef;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px}
+.pub-img{display:block;width:100%;max-width:420px;margin:10px auto;border-radius:14px;border:1.5px solid #e5dcef}
+.pub-mail-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.pub-mail-row input{flex:1;min-width:220px;direction:ltr;text-align:left}
+.pub-mail-row button{background:var(--turq);color:#fff}
 textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
@@ -123,6 +127,28 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
         <button class="opt-share hidden" id="shareNativeBtn" type="button">שיתוף מהטלפון</button>
       </div>
       <div id="shareStatus" style="margin-top:10px;font-weight:bold"></div>
+    </section>
+
+    <section class="card" id="pubCard">
+      <h2>פרסום מערכת הרישום החדשה</h2>
+      <p>התמונה והטקסט נשלחים יחד. בוואטסאפ ובשיתוף מהטלפון נפתח חלון השיתוף
+        של הטלפון עם התמונה מצורפת והטקסט ככיתוב — בוחרים וואטסאפ ושולחים.
+        במייל התמונה מצורפת למייל עצמו.</p>
+      <img class="pub-img" id="pubImg" src="pirsum-rishum-29-12-2026.jpg"
+        alt="מערכת הרישום החדשה של גני חב״ד נתניה — פתיחת רישום יום שלישי 29/12/2026">
+      <label>הטקסט שיישלח עם התמונה</label>
+      <textarea id="pubText" rows="14"></textarea>
+      <div class="share-opts">
+        <button class="opt-wa" id="pubWaBtn" type="button">שליחה בוואטסאפ — תמונה + טקסט</button>
+        <button class="opt-share" id="pubShareBtn" type="button">שיתוף מהטלפון — תמונה + טקסט</button>
+        <button class="opt-copy" id="pubCopyBtn" type="button">העתקת הטקסט</button>
+        <button class="opt-mail" id="pubDownloadBtn" type="button">הורדת התמונה</button>
+      </div>
+      <div class="pub-mail-row">
+        <input type="email" id="pubEmail" placeholder="כתובת מייל לשליחת הפרסום">
+        <button id="pubMailBtn" type="button">שליחה במייל — תמונה מצורפת</button>
+      </div>
+      <div id="pubStatus" style="margin-top:10px;font-weight:bold"></div>
     </section>
 
     <section class="card">
@@ -199,6 +225,21 @@ const SHARE_TEXT = "הורים יקרים,\n" +
   "כאן נרשמים לגני חב\"ד נתניה לשנת הלימודים תשפ\"ח:\n" + PARENTS_URL + "\n" +
   "שימו לב: יש להירשם גם באתר עיריית נתניה, בשני האתרים במקביל.\n" +
   "בהצלחה רבה, גני חב\"ד נתניה";
+// פרסום מערכת הרישום החדשה — הטקסט והתמונה שיאיר שלח ב-27.12.2026.
+// נשלחים תמיד יחד: תמונה מצורפת + הטקסט ככיתוב / בגוף המייל.
+const PUB_IMAGE = "pirsum-rishum-29-12-2026.jpg";
+const PUB_TITLE = "מערכת הרישום החדשה של גני חב\"ד נתניה";
+const PUB_TEXT = "בשורה טובה: *מערכת הרישום החדשה של גני חב\"ד נתניה*\n\n" +
+  "🌎 הכל במקום אחד!\n" +
+  "📆 תאריכים מובנים 🥁 ותזכורות נעימות.\n" +
+  "🎉מעקב אחר תהליך ההרשמה ללא מאמץ...\n" +
+  "🚯אין טעויות, אין ניתוקים.\n" +
+  "*פשוט מתקינים ונהנים..*\n\n" +
+  "מעכשיו קל ונגיש במיוחד להירשם לשנה הבאה: הערב מושקת המערכת החדשה של מוסדות חינוך חב״ד בנתניה. כל אחד יכול להצטרף אליה בקלות ובמהירות.\n" +
+  "כדי להתחבר ולחסוך זמן, בירוקרטיה ולעשות הכל בנקל...\n" +
+  "*הורידו את האפליקציה* ➕\n" +
+  PARENTS_URL + "\n" +
+  "הנהלת הגנים";
 const GARDENS = [
   {name:"מנחם",symbol:"776831"},{name:"אהבת ישראל",symbol:"814087"},
   {name:"הבעל שם טוב",symbol:"793471"},{name:"הריי״צ",symbol:"814095"},
@@ -549,6 +590,101 @@ $("#shareNativeBtn").onclick = async () => {
       $("#shareStatus").textContent = "השיתוף לא הושלם, אפשר לנסות דרך אחרת.";
   }
 };
+// ===== פרסום מערכת הרישום החדשה — תמונה + טקסט יחד =====
+// התמונה נטענת מראש כקובץ, כדי שהלחיצה תפתח מיד את חלון השיתוף
+// של הטלפון עם התמונה מצורפת והטקסט ככיתוב.
+let pubFile = null;
+function pubStatus(msg){ $("#pubStatus").textContent = msg; }
+function pubText(){ return $("#pubText").value.trim() || PUB_TEXT; }
+async function loadPubFile(){
+  if(pubFile) return pubFile;
+  const r = await fetch(PUB_IMAGE);
+  if(!r.ok) throw new Error("התמונה לא נטענה");
+  const blob = await r.blob();
+  pubFile = new File([blob], PUB_IMAGE, {type: blob.type || "image/jpeg"});
+  return pubFile;
+}
+function downloadPubImage(){
+  const a = document.createElement("a");
+  a.href = PUB_IMAGE;
+  a.download = PUB_IMAGE;
+  a.click();
+}
+async function sharePubFile(){
+  const file = await loadPubFile();
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    await navigator.share({title:PUB_TITLE, text:pubText(), files:[file]});
+    return true;
+  }
+  return false;
+}
+async function pubWhatsApp(){
+  try{
+    if(await sharePubFile()){
+      pubStatus("בחרו וואטסאפ בחלון השיתוף — התמונה מצורפת והטקסט ככיתוב ✓");
+      return;
+    }
+  }catch(e){
+    if(e && e.name === "AbortError") return;
+  }
+  // מכשיר בלי שיתוף קבצים: התמונה יורדת, הטקסט מועתק, ווואטסאפ נפתח
+  // עם הטקסט — צריך לצרף ידנית את התמונה שירדה לפני השליחה.
+  downloadPubImage();
+  try{ await navigator.clipboard.writeText(pubText()); }catch(e){}
+  window.open("https://wa.me/?text=" + encodeURIComponent(pubText()),
+    "_blank", "noopener");
+  pubStatus("התמונה ירדה לטלפון והטקסט הועתק. בוואטסאפ שנפתח צרפו את התמונה שירדה, והדביקו את הטקסט ככיתוב.");
+}
+async function pubShare(){
+  try{
+    if(await sharePubFile()){
+      pubStatus("התמונה והטקסט שותפו יחד ✓");
+      return;
+    }
+  }catch(e){
+    if(e && e.name === "AbortError") return;
+  }
+  downloadPubImage();
+  try{ await navigator.clipboard.writeText(pubText()); }catch(e){}
+  pubStatus("במכשיר הזה אין שיתוף קבצים. התמונה ירדה והטקסט הועתק — אפשר לצרף ולהדביק בכל מקום.");
+}
+async function pubMail(){
+  const to = $("#pubEmail").value.trim();
+  if(!validEmail(to)){
+    pubStatus("נא לכתוב כתובת מייל שלמה, למשל name@gmail.com.");
+    $("#pubEmail").focus();
+    return;
+  }
+  if(!confirm("לשלוח את הפרסום, עם התמונה מצורפת, לכתובת " + to + "?")) return;
+  const btn = $("#pubMailBtn");
+  btn.disabled = true; btn.textContent = "שולח...";
+  try{
+    await adminPost("sendPublicationEmail", {to, text:pubText()});
+    pubStatus("הפרסום נשלח במייל לכתובת " + to + ", עם התמונה מצורפת ✓");
+  }catch(e){
+    pubStatus("שגיאה בשליחת המייל: " + e.message);
+  }
+  btn.disabled = false; btn.textContent = "שליחה במייל — תמונה מצורפת";
+}
+function initPub(){
+  $("#pubText").value = PUB_TEXT;
+  loadPubFile().catch(() => {});
+  $("#pubWaBtn").onclick = pubWhatsApp;
+  $("#pubShareBtn").onclick = pubShare;
+  $("#pubMailBtn").onclick = pubMail;
+  $("#pubDownloadBtn").onclick = () => {
+    downloadPubImage();
+    pubStatus("התמונה ירדה לטלפון ✓");
+  };
+  $("#pubCopyBtn").onclick = async () => {
+    try{
+      await navigator.clipboard.writeText(pubText());
+      pubStatus("הטקסט הועתק ✓ אפשר להדביק אותו ככיתוב לתמונה.");
+    }catch(e){
+      pubStatus("לא הצלחנו להעתיק. אפשר לסמן את הטקסט ולהעתיק ידנית.");
+    }
+  };
+}
 // ===== פתיחה וסגירה של אתר ההורים =====
 function renderSiteState(open){
   const cb = $("#siteOpenToggle");
@@ -647,6 +783,7 @@ $("#e_garden").innerHTML =
 $("#e_second").innerHTML = `<option value="">אין אופציה שנייה</option>` +
   GARDENS.map(g => `<option value="${g.symbol}">${esc(g.name)} (${g.symbol})</option>`).join("");
 initShare();
+initPub();
 $("#editSaveBtn").onclick = saveEdit;
 $("#editCancelBtn").onclick = closeEdit;
 ["search","filterGarden","filterAge","filterAfter","filterPaid"].forEach(id =>
