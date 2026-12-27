@@ -1805,7 +1805,29 @@ function initParentApp(){
     try{ localStorage.setItem("rishumRemindersPromptDismissed", String(Date.now())); }catch(e){}
     hideRemindersPrompt();
   };
+  // מונה הורדות: סימן אחד לכל טלפון, נשלח בהתקנה או בכניסה
+  // ראשונה מהאפליקציה המותקנת. בלי פרטים אישיים.
+  function reportInstallOnce(){
+    try{
+      if(localStorage.getItem("rishumInstallCounted")) return;
+      let token = localStorage.getItem("rishumInstallToken");
+      if(!token){
+        token = "t" + Date.now().toString(36) +
+          Math.random().toString(36).slice(2, 12);
+        localStorage.setItem("rishumInstallToken", token);
+      }
+      fetch(SCRIPT_URL, {method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify({type:"appInstalled", token})})
+        .then(r => r.json())
+        .then(d => { if(d && d.ok)
+          localStorage.setItem("rishumInstallCounted", "1"); })
+        .catch(() => {});
+    }catch(e){}
+  }
+  if(standaloneApp) reportInstallOnce();
   window.addEventListener("appinstalled", () => {
+    reportInstallOnce();
     // מיד עם סיום ההתקנה — ההצעה קופצת לראש המסך
     try{ localStorage.removeItem("rishumRemindersPromptDismissed"); }catch(e){}
     showRemindersPrompt();

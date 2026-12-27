@@ -25,7 +25,7 @@ button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:
 .b4:disabled{opacity:.5;cursor:wait}
 .hidden{display:none!important}
 .password-wrap{display:flex;gap:8px;align-items:stretch}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}
-.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
 @media(max-width:800px){.tools{grid-template-columns:1fr 1fr}}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{border:1px solid #e0d4ee;padding:7px;text-align:right;vertical-align:top}
@@ -105,6 +105,13 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
       <div id="siteStatus" style="margin-top:8px;font-weight:bold"></div>
     </section>
 
+    <section class="card" id="installsCard">
+      <h2>הורדות האפליקציה</h2>
+      <p>כמה טלפונים התקינו את אפליקציית ההורים:
+        <strong id="appInstallsCount" style="font-size:28px;color:var(--purple)">—</strong></p>
+      <p style="margin:0">הספירה מתחילה מהפרסום של המונה; כל טלפון נספר פעם אחת.</p>
+    </section>
+
     <section class="card" id="shareCard">
       <h2>שליחת קישור אתר ההרשמה להורים</h2>
       <p>שלחו להורים את קישור אתר ההרשמה לגנים, בוואטסאפ, במייל או בכל דרך אחרת:</p>
@@ -129,6 +136,9 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
         <div><label>צהרון</label><select id="filterAfter">
           <option value="">הכול</option><option value="כן">עם צהרון</option>
           <option value="לא">בלי צהרון</option></select></div>
+        <div><label>מקדמה שולמה</label><select id="filterPaid">
+          <option value="">הכול</option><option value="כן">שילם</option>
+          <option value="לא">לא שילם</option></select></div>
       </div>
       <button class="b3" id="refreshBtn">רענון</button>
       <button class="b2" id="csvBtn">ייצוא לאקסל (CSV)</button>
@@ -226,6 +236,8 @@ async function loadAll(){
   $("#status").textContent = "טוען נרשמים...";
   const d = await adminPost("listRegistrations");
   rows = d.registrations || [];
+  $("#appInstallsCount").textContent =
+    typeof d.appInstalls === "number" ? d.appInstalls : "—";
   fullGardens = new Set(d.full || []);
   autoFull = new Set(d.autoFull || []);
   gardenCounts = d.counts || {};
@@ -241,13 +253,15 @@ async function loadAll(){
 }
 function filtered(){
   const q = $("#search").value.trim(), g = $("#filterGarden").value,
-        a = $("#filterAge").value, af = $("#filterAfter").value;
+        a = $("#filterAge").value, af = $("#filterAfter").value,
+        pd = $("#filterPaid").value;
   return rows.filter(r =>
     (!q || (r.child.lastName + " " + r.child.firstName).includes(q) ||
            r.child.idNumber.includes(q)) &&
     (!g || r.choice.gardenSymbol === g) &&
     (!a || String(r.choice.age) === a) &&
-    (!af || (r.choice.afterSchool ? "כן" : "לא") === af));
+    (!af || (r.choice.afterSchool ? "כן" : "לא") === af) &&
+    (!pd || (r.payment.immediate ? (r.advancePaid ? "כן" : "לא") : "") === pd));
 }
 function gardenName(sym){
   const g = GARDENS.find(x => x.symbol === sym);
@@ -266,7 +280,7 @@ function renderList(){
   $("#listTable").innerHTML =
     `<tr><th>ילד</th><th>ת״ז</th><th>מין</th><th>גיל</th><th>גן</th>
      <th>אופציה שנייה</th><th>צהרון</th><th>אם</th><th>אב</th>
-     <th>מקדמה</th><th>נרשם</th><th>פעולות</th></tr>` +
+     <th>מקדמה</th><th>שילם מקדמה</th><th>נרשם</th><th>פעולות</th></tr>` +
     list.map(r => `<tr>
       <td>${esc(r.child.lastName)} ${esc(r.child.firstName)}</td>
       <td>${esc(r.child.idNumber)}</td><td>${esc(r.child.gender)}</td>
@@ -279,6 +293,11 @@ function renderList(){
       <td>${esc(r.mother.lastName)} ${esc(r.mother.firstName)}<br>${esc(r.mother.mobile)}</td>
       <td>${esc(r.father.lastName)} ${esc(r.father.firstName)}<br>${esc(r.father.mobile)}</td>
       <td>${Number(r.payment.immediate).toLocaleString("he-IL")} ₪</td>
+      <td>${r.payment.immediate
+        ? `<label class="check"><input type="checkbox" data-paid="${esc(r.child.idNumber)}"
+             ${r.advancePaid ? "checked" : ""}> ${r.advancePaid ? "שילם ✓" : "לא שילם"}</label>
+           ${r.advancePaidSource ? `<br><span class="badge">${esc(r.advancePaidSource)}</span>` : ""}`
+        : "לא נדרש"}</td>
       <td>${esc(String(r.submittedAt || "").slice(0,10))}</td>
       <td><div class="row-actions">
         <button class="b4" data-edit="${esc(r.child.idNumber)}">עריכה</button>
@@ -297,9 +316,31 @@ function renderList(){
   document.querySelectorAll("[data-delete]").forEach(btn => {
     btn.onclick = () => deleteRegistration(btn);
   });
+  document.querySelectorAll("[data-paid]").forEach(cb => {
+    cb.onchange = () => togglePaid(cb);
+  });
   document.querySelectorAll("[data-transfer]").forEach(btn => {
     btn.onclick = () => transferOne(btn);
   });
+}
+// סימון שילם/לא שילם מקדמה — נשמר בשרת ומתעדכן גם בקובץ נרשמים.
+// כשאמינות שולחים אישור חזרה, הסימון נעשה לבד ומופיע כאן אחרי רענון.
+async function togglePaid(cb){
+  const childId = cb.dataset.paid, paid = cb.checked;
+  cb.disabled = true;
+  try{
+    const d = await adminPost("setAdvancePaid", {childId, paid});
+    const r = rows.find(x => String(x.child.idNumber) === String(childId));
+    if(r){ r.advancePaid = d.advancePaid; r.advancePaidAt = d.advancePaidAt;
+      r.advancePaidSource = d.advancePaidSource; }
+    renderList();
+    $("#status").textContent = paid
+      ? "סומן כשילם מקדמה, ועודכן גם בקובץ נרשמים אם כבר הועבר."
+      : "הסימון הוסר, ועודכן גם בקובץ נרשמים אם כבר הועבר.";
+  }catch(err){
+    cb.checked = !paid; cb.disabled = false;
+    alert("שגיאה בסימון התשלום: " + err.message);
+  }
 }
 // הפקת נספח ד' מהתבנית הרשמית: שמות + ת"ז בלבד, בלי סמל גן.
 // הקובץ יורד למחשב/טלפון ונשמר גם בתיקיית הילד ב-Drive.
@@ -538,7 +579,7 @@ function exportCsv(){
     "אב משפחה","אב פרטי","אב ת.ז.","אב כתובת","אב עיר","אב נייד","אב אימייל",
     "קופת חולים","רגישות יש","רגישות","בעיות בריאות","פירוט בריאות",
     "סיכום מקדמה","סל תרבות וחוגים שנתי","תשלום שנתי לגן","תשלום שנתי לצהרון","סיכום אחרי מקדמה",
-    "שמירה שנתית"];
+    "שמירה שנתית","מקדמה שולמה"];
   const lines = [head.join(",")];
   filtered().forEach(r => {
     const p = r.payment;
@@ -553,7 +594,8 @@ function exportCsv(){
       r.health.hmo, r.health.sensitivities, r.health.sensDetail,
       r.health.healthIssues, r.health.healthDetail,
       p.immediate, p.annualCulture || 0, p.annualGarden, p.annualAfter, p.afterAdvance,
-      p.annualGuard || 0];
+      p.annualGuard || 0,
+      p.immediate ? (r.advancePaid ? "כן" : "לא") : "לא נדרש"];
     lines.push(cells.map(c => `"${String(c ?? "").replace(/"/g,'""')}"`).join(","));
   });
   const blob = new Blob(["\ufeff" + lines.join("\r\n")],
@@ -573,7 +615,7 @@ $("#e_second").innerHTML = `<option value="">אין אופציה שנייה</opt
 initShare();
 $("#editSaveBtn").onclick = saveEdit;
 $("#editCancelBtn").onclick = closeEdit;
-["search","filterGarden","filterAge","filterAfter"].forEach(id =>
+["search","filterGarden","filterAge","filterAfter","filterPaid"].forEach(id =>
   $("#"+id).addEventListener("input", renderList));
 $("#refreshBtn").onclick = () => loadAll().catch(e => $("#status").textContent = "שגיאה: " + e.message);
 $("#csvBtn").onclick = exportCsv;
