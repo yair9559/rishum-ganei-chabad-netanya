@@ -68,7 +68,11 @@ footer{text-align:center;color:#666;padding:20px;font-size:14px}
 .closed h2{border:0;font-size:26px}
 .closed .when{font-size:22px;font-weight:bold;color:var(--purple)}
 .thanks{text-align:center}.thanks h2{border:0;font-size:26px}
-.thanks .pay-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:15px 26px;border-radius:12px;margin-top:14px}
+.thanks .pay-btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:15px 26px;border-radius:12px;margin-top:14px;border:0;cursor:pointer;font-family:inherit}
+.thanks .pay-btn:disabled{background:#9e9e9e;cursor:not-allowed}
+.pay-frame{width:100%;height:640px;border:1.5px solid #e5dcef;border-radius:12px;margin-top:14px;background:#fff}
+.pay-note{font-size:15px;color:#555}
+.pay-fallback{font-size:15px;margin-top:10px}
 /* אפליקציית הורים: מסך בית, תאריכים, שאלות ובוט */
 body{padding-bottom:76px}
 .home-hero{text-align:center}
@@ -550,6 +554,57 @@ const PAY_URL_ADVANCE = "https://chabad.netanya.org.aminutapps.com/recurring/pay
 const PAY_URL_AFTER = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=698416"; // 450 + 2.5
 const PAY_URL_VAAHAVTA_AFTER = "https://chabad.netanya.org.aminutapps.com/recurring/payment/first.php?w=768329"; // מקדמת צהרון בלבד בגן ואהבת: 250 + 2.5
 const CREDIT_CARD_NOTE = "שאר התשלומים השנתיים ייגבו מכרטיס האשראי שהזנתם. אם ברצונכם לשלם בכרטיס אחר, נא לעדכן את המזכירות עד 01/07/2027.";
+// תשלום מקדמה בחלונית אשראי של אמינות בתוך האתר (לפי אפיון
+// gan-api-spec.pdf): השרת יוצר את התשלום ומחזיר קישור חלונית,
+// והיא מוצגת כאן ב-iframe. אישור החזרה מאמינות לשרת מסמן
+// "שילם מקדמה" בניהול. הקישורים הקבועים נשארים רק כגיבוי אם
+// החלונית לא נפתחת, ואז הסימון בניהול ידני.
+function fixedPayUrl(p){
+  return p.isVaahavta && p.after ? PAY_URL_VAAHAVTA_AFTER
+    : p.after ? PAY_URL_AFTER : PAY_URL_ADVANCE;
+}
+function payBoxHtml(immediate){
+  return `<div id="payBox">
+      <p>להשלמת הרישום, נא לשלם את המקדמה בסך ${Number(immediate).toLocaleString("he-IL")} ₪:</p>
+      <button type="button" class="pay-btn" id="payNowBtn">לתשלום המקדמה</button>
+      <p class="pay-note" id="payMsg"></p>
+      <div id="payFrameBox"></div>
+      <p>${CREDIT_CARD_NOTE}</p>
+    </div>`;
+}
+async function openAdvancePayment(childId, token, fallbackUrl, forceNew){
+  const btn = $("#payNowBtn"), msg = $("#payMsg"), box = $("#payFrameBox");
+  if(!btn || btn.disabled) return;
+  btn.disabled = true;
+  msg.textContent = "פותח חלונית תשלום מאובטחת...";
+  try{
+    const r = await fetch(SCRIPT_URL, {method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({type:"createAdvancePayment",
+        childId, token, forceNew: !!forceNew})});
+    const d = await r.json();
+    if(!d.ok) throw new Error(d.error || "פתיחת החלונית נכשלה");
+    if(d.alreadyPaid){ msg.textContent = "המקדמה כבר שולמה. תודה רבה!"; btn.classList.add("hidden"); return; }
+    if(d.noAdvance){ msg.textContent = "אין מקדמה לתשלום בגן זה."; btn.classList.add("hidden"); return; }
+    if(!d.url) throw new Error("לא התקבל קישור חלונית תשלום");
+    box.innerHTML = `<iframe class="pay-frame" title="תשלום מקדמה" src="${d.url}"></iframe>
+      <p class="pay-note">לאחר התשלום בחלונית, המקדמה תסומן אצלנו אוטומטית.
+      אם החלונית לא נטענת, <a href="#" id="payRetry">לחצו כאן לחלונית חדשה</a>.</p>`;
+    msg.textContent = "";
+    btn.classList.add("hidden");
+    const retry = $("#payRetry");
+    if(retry) retry.onclick = e => { e.preventDefault();
+      btn.classList.remove("hidden"); btn.disabled = false;
+      openAdvancePayment(childId, token, fallbackUrl, true); };
+  }catch(err){
+    msg.textContent = err.message || "לא הצלחנו לפתוח את חלונית התשלום.";
+    btn.disabled = false;
+    if(fallbackUrl && !$("#payFallback")){
+      box.innerHTML = `<p class="pay-fallback">אפשר גם לשלם בקישור התשלום הרגיל:
+        <a id="payFallback" href="${fallbackUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a></p>`;
+    }
+  }
+}
 const TAKNON_GARDEN_URL = "https://drive.google.com/file/d/13CcD1MfJ0SGzzCcTVE_JSvLRZ_1QfTki/view?usp=drive_link";
 const TAKNON_VAAHAVTA_URL = "https://drive.google.com/file/d/1FnJOwQJ8c3EjHHSIf0kFwhypHJNOMrp3/view?usp=sharing";
 const CITY_URL = "https://edu.onecity.co.il/edu-registration-site/intro?customerId=274000"; // אתר עיריית נתניה (כתובת רישום מדויקת תעודכן כשתיימסר)
@@ -1308,8 +1363,8 @@ form.addEventListener("submit", async e => {
     localStorage.removeItem(DRAFT_KEY); localStorage.setItem('rishumSubmitted','1');
     const p = payment();
     const g = GARDENS.find(x => x.symbol === $("#gardenSelect").value);
-    const payUrl = p.isVaahavta && p.after ? PAY_URL_VAAHAVTA_AFTER
-      : p.after ? PAY_URL_AFTER : PAY_URL_ADVANCE;
+    const payChildId = d.childId || payload.child.idNumber;
+    const payToken = d.paymentToken || "";
     form.classList.add("hidden");
     $("#stepsBar").classList.add("hidden");
     const th = $("#thanks");
@@ -1319,10 +1374,13 @@ form.addEventListener("submit", async e => {
       <p><strong>שימו לב:</strong> יש להשלים גם את הרישום באתר עיריית נתניה:<br>
       <a href="${CITY_URL}" target="_blank" rel="noopener">לרישום באתר עיריית נתניה</a></p>
       <p>אנו מאחלים לכם נחת מכל יוצאי חלציכם ושנת לימודים פורייה ומוצלחת.</p>
-      ${p.immediate > 0 ? `<p>להשלמת הרישום, נא לשלם את המקדמה בסך ${p.immediate.toLocaleString("he-IL")} ₪:</p>
-      <a class="pay-btn" href="${payUrl}" target="_blank" rel="noopener">לתשלום המקדמה</a>
-      <p>${CREDIT_CARD_NOTE}</p>` : ""}`;
+      ${p.immediate > 0 ? payBoxHtml(p.immediate) : ""}`;
     th.classList.remove("hidden");
+    if(p.immediate > 0){
+      const payBtn = $("#payNowBtn");
+      if(payBtn) payBtn.onclick = () =>
+        openAdvancePayment(payChildId, payToken, fixedPayUrl(p), false);
+    }
     window.scrollTo({top:0, behavior:"smooth"});
   }catch(err){
     msg.className = "bad";
@@ -1924,6 +1982,30 @@ function initParentApp(){
   }
 }
 
+// קישור תשלום מהמייל: ?pay=<ת"ז הילד>&token=<סימן אישי>
+// מציג כרטיס תשלום מקדמה עם חלונית האשראי של אמינות.
+(function(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const payId = (q.get("pay") || "").replace(/\D/g, "");
+    const payToken = q.get("token") || "";
+    if(!payId || !payToken) return;
+    const th = $("#thanks");
+    th.innerHTML = `<h2>תשלום מקדמה — גני חב״ד נתניה</h2>
+      <p>לחיצה על הכפתור פותחת חלונית תשלום מאובטחת של אמינות.
+      לאחר התשלום, המקדמה תסומן אצלנו אוטומטית.</p>
+      <div id="payBox">
+        <button type="button" class="pay-btn" id="payNowBtn">לתשלום המקדמה</button>
+        <p class="pay-note" id="payMsg"></p>
+        <div id="payFrameBox"></div>
+        <p>${CREDIT_CARD_NOTE}</p>
+      </div>`;
+    th.classList.remove("hidden");
+    $("#payNowBtn").onclick = () =>
+      openAdvancePayment(payId, payToken, PAY_URL_ADVANCE, false);
+    th.scrollIntoView({behavior:"smooth"});
+  }catch(e){}
+})();
 initParentApp();
 loadDraft();
 updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
