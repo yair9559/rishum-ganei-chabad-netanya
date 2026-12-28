@@ -379,8 +379,11 @@ html[dir=ltr] .contact-value{text-align:left}
         <div class="err" id="childIdErr"></div></div>
       <div><label>מין <span class="req">*</span></label>
         <div class="radio-row">
-          <label><input type="radio" name="childGender" value="בן"> בן</label>
-          <label><input type="radio" name="childGender" value="בת"> בת</label>
+          <!-- התצוגה להורים: זכר/נקבה. הערכים הנשמרים נשארים בן/בת
+               בכוונה, כדי לא לשבור סינון גנים, חישוב תשלום, טיוטות
+               שמורות ורישומים קיימים בשרת ובקובץ הנרשמים. -->
+          <label><input type="radio" name="childGender" value="בן"> זכר</label>
+          <label><input type="radio" name="childGender" value="בת"> נקבה</label>
         </div></div>
       <div><label>תאריך לידה לועזי <span class="req">*</span></label>
         <input type="date" name="childBirthDate" min="2021-01-01" max="2024-12-31" required>

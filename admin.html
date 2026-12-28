@@ -178,7 +178,7 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
       <div class="grid">
         <div><label>שם משפחה של הילד</label><input type="text" id="e_childLast" ></div><div><label>שם פרטי של הילד</label><input type="text" id="e_childFirst" ></div>
         <div><label>ת״ז הילד</label><input type="text" id="e_childId" inputmode="numeric" maxlength="9"></div>
-        <div><label>מין</label><select id="e_childGender"><option value="בן">בן</option><option value="בת">בת</option></select></div>
+        <div><label>מין</label><select id="e_childGender"><option value="בן">זכר</option><option value="בת">נקבה</option></select></div>
         <div><label>תאריך לידה לועזי</label><input type="date" id="e_childBirth" ></div>
         <div><label>גיל</label><select id="e_age"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="חובה">חובה</option></select></div>
         <div><label>גן</label><select id="e_garden"></select></div>
@@ -254,6 +254,9 @@ const GARDENS = [
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// תצוגת מין: זכר/נקבה. הערך הנשמר נשאר בן/בת בכוונה, כדי לא
+// לשבור סינון גנים, חישוב תשלום ורישומים קיימים בשרת ובקובץ.
+const genderLabel = g => g === "בן" ? "זכר" : g === "בת" ? "נקבה" : (g || "");
 let password = "", rows = [], fullGardens = new Set(), autoFull = new Set(), gardenCounts = {};
 let editingId = "";
 $("#togglePasswordBtn").onclick = () => {
@@ -324,7 +327,7 @@ function renderList(){
      <th>מקדמה</th><th>שילם מקדמה</th><th>נרשם</th><th>פעולות</th></tr>` +
     list.map(r => `<tr>
       <td>${esc(r.child.lastName)} ${esc(r.child.firstName)}</td>
-      <td>${esc(r.child.idNumber)}</td><td>${esc(r.child.gender)}</td>
+      <td>${esc(r.child.idNumber)}</td><td>${esc(genderLabel(r.child.gender))}</td>
       <td>${esc(r.choice.age)}</td>
       <td>${esc(gardenName(r.choice.gardenSymbol))} (${esc(r.choice.gardenSymbol)})
         ${r.choice.waitlist ? '<span class="badge">רשימת המתנה</span>' : ""}</td>
