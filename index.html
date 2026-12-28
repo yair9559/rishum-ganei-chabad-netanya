@@ -329,14 +329,14 @@ html[dir=ltr] .contact-value{text-align:left}
     <div class="alert">לתשומת לבכם! גם אם ילדכם מבקר השנה בגן או במעון חב״ד נתניה, עליכם לרשום אותו מחדש לשנת הלימודים הבאה, תשפ״ח.</div>
 
     <h3>מועדי הרישום הרשמיים</h3>
-    <p>הרישום לגני הילדים לשנת הלימודים תשפ״ח באתר עיריית נתניה יתקיים מיום ראשון, ב׳ בשבט תשפ״ז (10.01.2027), ועד יום שבת, כ״ב בשבט תשפ״ז (30.01.2027).</p>
+    <p>הרישום לגני הילדים לשנת הלימודים תשפ״ח באתר עיריית נתניה יתקיים מיום ראשון, ב׳ בשבט תשפ״ז (10/01/2027), ועד יום שבת, כ״ב בשבט תשפ״ז (30/01/2027).</p>
     <p><strong>שימו לב: יש להירשם באתר זה ובאתר עיריית נתניה, בשני האתרים במקביל.</strong></p>
 
     <h3>גילאי הזכאים לרישום בהתאם לחוק חינוך חובה</h3>
     <ul>
-      <li><strong>גיל 5</strong> — נולדו בין כ״ח בטבת תשפ״ב (01.01.2022) לבין ז׳ בטבת תשפ״ג (31.12.2022).</li>
-      <li><strong>גיל 4</strong> — נולדו בין ח׳ בטבת תשפ״ג (01.01.2023) לבין י״ט בטבת תשפ״ד (31.12.2023).</li>
-      <li><strong>גיל 3</strong> — נולדו בין כ׳ בטבת תשפ״ד (01.01.2024) לבין ל׳ בכסלו תשפ״ה (31.12.2024).</li>
+      <li><strong>גיל 5</strong> — נולדו בין כ״ח בטבת תשפ״ב (01/01/2022) לבין ז׳ בטבת תשפ״ג (31/12/2022).</li>
+      <li><strong>גיל 4</strong> — נולדו בין ח׳ בטבת תשפ״ג (01/01/2023) לבין י״ט בטבת תשפ״ד (31/12/2023).</li>
+      <li><strong>גיל 3</strong> — נולדו בין כ׳ בטבת תשפ״ד (01/01/2024) לבין ל׳ בכסלו תשפ״ה (31/12/2024).</li>
     </ul>
 
     <h3>הרשמה לצהרון</h3>
@@ -386,10 +386,10 @@ html[dir=ltr] .contact-value{text-align:left}
           <label><input type="radio" name="childGender" value="בת"> נקבה</label>
         </div></div>
       <div><label>תאריך לידה לועזי <span class="req">*</span></label>
-        <input type="date" name="childBirthDate" min="2021-01-01" max="2024-12-31" required>
-        <div class="hint">שנות לידה 2021 עד 2024 בלבד.</div><div class="hint" id="hebrewDateHint"></div></div>
+        <input type="text" name="childBirthDate" class="date-ddmmyyyy" dir="ltr" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="bday" required>
+        <div class="hint">בפורמט DD/MM/YYYY. שנות לידה 2021 עד 2024 בלבד.</div><div class="hint" id="hebrewDateHint"></div></div>
       <div><label>ארץ לידה <span class="req">*</span></label><input name="childBirthCountry" required></div>
-      <div id="aliyahBox" class="hidden"><label>תאריך עלייה</label><input type="date" name="childAliyahDate"></div>
+      <div id="aliyahBox" class="hidden"><label>תאריך עלייה</label><input type="text" name="childAliyahDate" class="date-ddmmyyyy" dir="ltr" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"></div>
     </div>
   </section>
 
@@ -912,12 +912,34 @@ function hebrewDate(iso){
   }catch(e){ return ""; }
 }
 function val(name){ const el = form.elements[name]; return el ? el.value.trim() : ""; }
+// תאריך לועזי מוצג תמיד DD/MM/YYYY; הערך הפנימי/לשרת נשאר yyyy-mm-dd,
+// כדי לא לשבור חישוב גיל, תאריך עברי, טיוטות ורישומים קיימים.
+function isoFromDdMmYyyy(v){
+  v = String(v || "").trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; // טיוטה ישנה
+  const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if(!m) return "";
+  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return "";
+  return m[3] + "-" + m[2] + "-" + m[1];
+}
+function ddMmYyyyFromIso(iso){
+  const p = String(iso || "").split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || "");
+}
+function dateVal(name){ return isoFromDdMmYyyy(val(name)); }
+function formatDateInput(el){
+  const digits = el.value.replace(/\D/g, "").slice(0, 8);
+  el.value = digits.length > 4 ? digits.slice(0,2) + "/" + digits.slice(2,4) + "/" + digits.slice(4)
+    : digits.length > 2 ? digits.slice(0,2) + "/" + digits.slice(2) : digits;
+}
 function radioVal(name){
   const el = form.querySelector(`input[name="${name}"]:checked`);
   return el ? el.value : "";
 }
 function computedAge(){
-  const bd = val("childBirthDate");
+  const bd = dateVal("childBirthDate");
   if(!bd) return "";
   const y = Number(bd.slice(0,4));
   return {2021:"חובה",2022:"5",2023:"4",2024:"3"}[y] || "";
@@ -1103,7 +1125,9 @@ function validateStep(){
     $("#childIdErr").textContent = "";
     if(!radioVal("childGender")) return stepError("נא לבחור מין.");
     if(!val("childBirthDate")) return stepError("נא למלא תאריך לידה.");
-    const by = Number(val("childBirthDate").slice(0,4));
+    if(!dateVal("childBirthDate")) return stepError("נא למלא תאריך לידה תקין בפורמט DD/MM/YYYY.");
+    if(val("childAliyahDate") && !dateVal("childAliyahDate")) return stepError("נא למלא תאריך עלייה תקין בפורמט DD/MM/YYYY.");
+    const by = Number(dateVal("childBirthDate").slice(0,4));
     if(by < 2021 || by > 2024) return stepError("תאריך הלידה חייב להיות בשנים 2021 עד 2024.");
     if(!val("childBirthCountry")) return stepError("נא למלא ארץ לידה.");
   }
@@ -1239,9 +1263,10 @@ form.addEventListener("change", e => {
   saveDraft();
 });
 form.addEventListener("input", e => {
+  if(e.target.classList && e.target.classList.contains("date-ddmmyyyy")) formatDateInput(e.target);
   if(e.target.name === "childBirthDate"){
-    $("#hebrewDateHint").textContent = val("childBirthDate")
-      ? "תאריך עברי: " + hebrewDate(val("childBirthDate")) : "";
+    $("#hebrewDateHint").textContent = dateVal("childBirthDate")
+      ? "תאריך עברי: " + hebrewDate(dateVal("childBirthDate")) : "";
     updateComputedAge();
   }
   if(e.target.name === "childBirthCountry") updateAliyah();
@@ -1267,7 +1292,8 @@ function loadDraft(){
       const els = form.querySelectorAll(`[name="${k}"]`);
       els.forEach(el=>{
         if(el.type === "radio" || el.type === "checkbox") el.checked = (el.value === v || v === "on");
-        else el.value = v;
+        else el.value = (el.classList && el.classList.contains("date-ddmmyyyy") &&
+          /^\d{4}-\d{2}-\d{2}$/.test(String(v))) ? ddMmYyyyFromIso(v) : v;
       });
     });
     if(data._sig){
@@ -1276,8 +1302,8 @@ function loadDraft(){
       img.src = data._sig;
     }
     step = Math.min(7, Math.max(1, data._step || 1));
-    $("#hebrewDateHint").textContent = val("childBirthDate")
-      ? "תאריך עברי: " + hebrewDate(val("childBirthDate")) : "";
+    $("#hebrewDateHint").textContent = dateVal("childBirthDate")
+      ? "תאריך עברי: " + hebrewDate(dateVal("childBirthDate")) : "";
     updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
     $("#sensDetailBox").classList.toggle("hidden", radioVal("sensitivities") !== "יש");
     $("#healthDetailBox").classList.toggle("hidden", radioVal("healthIssues") !== "יש");
@@ -1335,9 +1361,9 @@ form.addEventListener("submit", async e => {
       type: "register",
       child: {lastName:val("childLastName"), firstName:val("childFirstName"),
         idNumber:val("childId").replace(/\D/g,"").padStart(9,"0"),
-        gender:radioVal("childGender"), birthDate:val("childBirthDate"),
-        hebrewBirthDate:hebrewDate(val("childBirthDate")),
-        birthCountry:val("childBirthCountry"), aliyahDate:val("childAliyahDate")},
+        gender:radioVal("childGender"), birthDate:dateVal("childBirthDate"),
+        hebrewBirthDate:hebrewDate(dateVal("childBirthDate")),
+        birthCountry:val("childBirthCountry"), aliyahDate:dateVal("childAliyahDate")},
       choice: {schoolYear:"תשפ״ח", age:val("childAge"),
         gardenSymbol:$("#gardenSelect").value,
         waitlist:!!form.elements.waitlist.checked,
@@ -1432,7 +1458,7 @@ const PARENT_EVENTS = [
 const PARENT_FAQ = [
   {q:"מתי נפתח הרישום?", a:"הרישום הפנימי בגני חב״ד נפתח ביום שלישי, 29/12/2026. הרישום באתר עיריית נתניה מתקיים מ־10/01/2027 עד 30/01/2027. יש להירשם בשני האתרים במקביל."},
   {q:"הילד כבר בגן או במעון חב״ד. צריך להירשם שוב?", a:"כן. גם אם הילד מבקר השנה בגן או במעון חב״ד נתניה, יש לרשום אותו מחדש לשנת הלימודים תשפ״ח."},
-  {q:"אילו גילאים נרשמים?", a:"גיל 5: נולדו בין 01.01.2022 ל־31.12.2022. גיל 4: נולדו בין 01.01.2023 ל־31.12.2023. גיל 3: נולדו בין 01.01.2024 ל־31.12.2024. הגיל מחושב אוטומטית בטופס לפי תאריך הלידה."},
+  {q:"אילו גילאים נרשמים?", a:"גיל 5: נולדו בין 01/01/2022 ל־31/12/2022. גיל 4: נולדו בין 01/01/2023 ל־31/12/2023. גיל 3: נולדו בין 01/01/2024 ל־31/12/2024. הגיל מחושב אוטומטית בטופס לפי תאריך הלידה."},
   {q:"אילו מסמכים צריך?", a:"רק צילום תעודת זהות של האב או האם כולל ספח פתוח וקריא, שבו רשומים כל הילדים וכתובת מעודכנת. נספח ד׳ יישלח אליכם במייל לאחר הרישום כאן, כדי להעלותו לאתר העירייה."},
   {q:"כמה משלמים ברישום?", a:"מקדמה 200 ₪ ועמלת גבייה 2.5 ₪, סך הכול 202.5 ₪. מי שנרשם גם לצהרון מוסיף מקדמת צהרון 250 ₪, סך הכול 452.5 ₪. בגן ואהבת אין מקדמת גן; עם צהרון משלמים מקדמת צהרון בלבד, 252.5 ₪. בגן החדש עיר ימים/פולג אין תשלום מקדמה בינתיים. קישור התשלום מופיע אחרי שליחת הטופס ובמייל האישור."},
   {q:"כמה עולה הצהרון?", a:"1,085 ₪ לחודש, ובגן ואהבת 1,163 ₪ לחודש. לנרשמים ומשלמים עד 29/05/2027 המחיר המוזל 985 ₪ לחודש והמקום מובטח. סבסוד הצהרון ניתן על ידי המדינה לאמהות עובדות, לפי התנאים שיפורסמו."},
@@ -2031,12 +2057,12 @@ $("#startBtn").onclick = () => {
 (function(){
   var JOURNEY=[
     {id:'install',img:'step-boy.jpg',action:'install',he:['היום','מתקינים את האפליקציה','מוסיפים אותה למסך הבית של הטלפון. היא נשארת אצלכם לכל המוסדות.','התקנת האפליקציה'],fr:['Aujourd’hui','Installer l’application','Ajoutez-la à l’écran d’accueil du téléphone. Elle reste chez vous pour toutes les institutions.','Installer l’application'],en:['Today','Install the app','Add it to your phone’s home screen. It stays with you for all the institutions.','Install the app']},
-    {id:'form',img:'step-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29.12)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29.12','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription'],en:['From today until 29.12','Fill in the family details','Internal registration opens on Tuesday, 29/12/2026. Fill in the child and parents’ details, kindergarten choice, health, documents and signature.','Start registration']},
+    {id:'form',img:'step-girl.jpg',action:'register',he:['מהיום ועד י״ט בטבת (29/12/2026)','ממלאים את פרטי המשפחה','הרישום הפנימי נפתח ביום שלישי, 29/12/2026. ממלאים פרטי ילד והורים, בחירת גן, בריאות, מסמכים וחתימה.','להתחיל ברישום'],fr:['Jusqu’au 29/12/2026','Remplir les informations de la famille','Les inscriptions internes ouvrent le mardi 29/12/2026 : enfant, parents, choix du jardin, santé, documents et signature.','Commencer l’inscription'],en:['From today until 29/12/2026','Fill in the family details','Internal registration opens on Tuesday, 29/12/2026. Fill in the child and parents’ details, kindergarten choice, health, documents and signature.','Start registration']},
     {id:'pay',img:'step-boat.jpg',action:'faq',he:['אחרי שליחת הטופס','משלמים את המקדמה','אחרי השליחה מתקבל קישור תשלום במסך התודה ובמייל.','שאלות על התשלום'],fr:['Après l’envoi du formulaire','Payer l’avance','Après l’envoi, un lien de paiement arrive sur l’écran de remerciement et par e-mail.','Questions sur le paiement'],en:['After submitting the form','Pay the advance','After submitting, a payment link appears on the thank-you screen and by email.','Questions about payment']},
     {id:'nispach',img:'step-lego.jpg',action:'faq',he:['אחרי תשלום המקדמה','מקבלים את נספח ד׳','נספח ד׳ יישלח אליכם במייל לאחר סיום הרישום, כדי להעלותו לאתר העירייה. זהו מסמך חובה ברישום בעירייה.','מהו נספח ד׳?'],fr:['Après le paiement de l’avance','Recevoir l’annexe D','L’annexe D vous sera envoyée par e-mail après l’inscription, pour la déposer sur le site de la mairie. C’est un document obligatoire.','Qu’est-ce que l’annexe D ?'],en:['After paying the advance','Receive Appendix D','Appendix D will be sent to you by email after registration is complete, to upload to the municipality website. It is a required document for municipal registration.','What is Appendix D?']},
-    {id:'city',img:'step-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10–30.01)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10 au 30.01','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates'],en:['10–30.01','Register with the municipality too','Register on the municipality website as well, with Appendix D. The link arrives after registration and by email.','All the dates']},
-    {id:'place',img:'step-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01.04)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01.04','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates'],en:['01.04','Kindergarten placement','Placement begins on 01/04/2027. An acceptance confirmation will be sent by email.','All the dates']},
-    {id:'year',img:'step-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01.09)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01.09','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates'],en:['01.09','Start of the school year','01/09/2027. Best of luck!','All the dates']}
+    {id:'city',img:'step-boy.jpg',action:'dates',he:['ב׳–כ״ב בשבט תשפ״ז (10/01/2027–30/01/2027)','נרשמים גם בעירייה','רישום באתר העירייה במקביל, עם נספח ד׳. הקישור מגיע אחרי הרישום ובמייל.','לכל התאריכים'],fr:['Du 10/01/2027 au 30/01/2027','S’inscrire aussi à la mairie','Inscription sur le site de la mairie en parallèle, avec l’annexe D. Le lien arrive après l’inscription.','Toutes les dates'],en:['10/01/2027–30/01/2027','Register with the municipality too','Register on the municipality website as well, with Appendix D. The link arrives after registration and by email.','All the dates']},
+    {id:'place',img:'step-girl.jpg',action:'dates',he:['כ״ג באדר ב׳ תשפ״ז (01/04/2027)','השיבוץ לגן','השיבוץ בפועל מתחיל ב־01/04/2027. אישור קליטה יישלח למייל.','לכל התאריכים'],fr:['Le 01/04/2027','Affectation au jardin','À partir du 01/04/2027. Confirmation par e-mail.','Toutes les dates'],en:['01/04/2027','Kindergarten placement','Placement begins on 01/04/2027. An acceptance confirmation will be sent by email.','All the dates']},
+    {id:'year',img:'step-boat.jpg',action:'dates',he:['כ״ט באב תשפ״ז (01/09/2027)','פתיחת שנת הלימודים','01/09/2027. בהצלחה רבה!','לכל התאריכים'],fr:['Le 01/09/2027','Rentrée','Le 01/09/2027. Bonne rentrée !','Toutes les dates'],en:['01/09/2027','Start of the school year','01/09/2027. Best of luck!','All the dates']}
   ];
   var lang=localStorage.getItem('rishumLang')||'he';
   if(['he','fr','en'].indexOf(lang)===-1)lang='he';

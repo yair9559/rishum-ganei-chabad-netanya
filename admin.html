@@ -179,7 +179,7 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
         <div><label>שם משפחה של הילד</label><input type="text" id="e_childLast" ></div><div><label>שם פרטי של הילד</label><input type="text" id="e_childFirst" ></div>
         <div><label>ת״ז הילד</label><input type="text" id="e_childId" inputmode="numeric" maxlength="9"></div>
         <div><label>מין</label><select id="e_childGender"><option value="בן">זכר</option><option value="בת">נקבה</option></select></div>
-        <div><label>תאריך לידה לועזי</label><input type="date" id="e_childBirth" ></div>
+        <div><label>תאריך לידה לועזי (DD/MM/YYYY)</label><input type="text" id="e_childBirth" dir="ltr" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"></div>
         <div><label>גיל</label><select id="e_age"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="חובה">חובה</option></select></div>
         <div><label>גן</label><select id="e_garden"></select></div>
         <div><label>אופציה שנייה</label><select id="e_second"></select></div>
@@ -225,7 +225,7 @@ const SHARE_TEXT = "הורים יקרים,\n" +
   "כאן נרשמים לגני חב\"ד נתניה לשנת הלימודים תשפ\"ח:\n" + PARENTS_URL + "\n" +
   "שימו לב: יש להירשם גם באתר עיריית נתניה, בשני האתרים במקביל.\n" +
   "בהצלחה רבה, גני חב\"ד נתניה";
-// פרסום מערכת הרישום החדשה — הטקסט והתמונה שיאיר שלח ב-27.12.2026.
+// פרסום מערכת הרישום החדשה — הטקסט והתמונה שיאיר שלח ב-27/12/2026.
 // נשלחים תמיד יחד: תמונה מצורפת + הטקסט ככיתוב / בגוף המייל.
 const PUB_IMAGE = "pirsum-rishum-29-12-2026.jpg";
 const PUB_TITLE = "מערכת הרישום החדשה של גני חב\"ד נתניה";
@@ -342,13 +342,13 @@ function renderList(){
              ${r.advancePaid ? "checked" : ""}> ${r.advancePaid ? "שילם ✓" : "לא שילם"}</label>
            ${r.advancePaidSource ? `<br><span class="badge">${esc(r.advancePaidSource)}</span>` : ""}`
         : "לא נדרש"}</td>
-      <td>${esc(String(r.submittedAt || "").slice(0,10))}</td>
+      <td>${esc(fmtDdMmYyyy(r.submittedAt))}</td>
       <td><div class="row-actions">
         <button class="b4" data-edit="${esc(r.child.idNumber)}">עריכה</button>
         <button class="b5" data-delete="${esc(r.child.idNumber)}">מחיקה</button>
         <button class="b4" data-nispach="${esc(r.child.idNumber)}">נספח ד׳</button>
         ${r.transferredAt
-          ? `<button class="b6" disabled title="הועבר לגיליון ב-${esc(String(r.transferredAt).slice(0,10))}">הועבר ✓</button>`
+          ? `<button class="b6" disabled title="הועבר לגיליון ב-${esc(fmtDdMmYyyy(r.transferredAt))}">הועבר ✓</button>`
           : `<button class="b6" data-transfer="${esc(r.child.idNumber)}">העברה לגיליון</button>`}
       </div></td></tr>`).join("");
   document.querySelectorAll("[data-nispach]").forEach(btn => {
@@ -449,6 +449,26 @@ async function transferAllNew(){
 // ===== עריכה ומחיקה של נרשם =====
 function setVal(id, v){ $("#"+id).value = v ?? ""; }
 function getVal(id){ return $("#"+id).value.trim(); }
+// תאריך לועזי מוצג תמיד DD/MM/YYYY; הערך הפנימי/לשרת נשאר yyyy-mm-dd.
+function fmtDdMmYyyy(v){
+  const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : String(v || "");
+}
+function isoFromDdMmYyyy(v){
+  v = String(v || "").trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if(!m) return "";
+  const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return "";
+  return m[3] + "-" + m[2] + "-" + m[1];
+}
+function formatDateInput(el){
+  const digits = el.value.replace(/\D/g, "").slice(0, 8);
+  el.value = digits.length > 4 ? digits.slice(0,2) + "/" + digits.slice(2,4) + "/" + digits.slice(4)
+    : digits.length > 2 ? digits.slice(0,2) + "/" + digits.slice(2) : digits;
+}
 function openEdit(childId){
   const r = rows.find(x => String(x.child.idNumber) === String(childId));
   if(!r) return;
@@ -458,7 +478,7 @@ function openEdit(childId){
   $("#editErr").textContent = "";
   setVal("e_childLast", r.child.lastName); setVal("e_childFirst", r.child.firstName);
   setVal("e_childId", r.child.idNumber); setVal("e_childGender", r.child.gender);
-  setVal("e_childBirth", r.child.birthDate); setVal("e_age", String(r.choice.age));
+  setVal("e_childBirth", fmtDdMmYyyy(r.child.birthDate)); setVal("e_age", String(r.choice.age));
   setVal("e_garden", r.choice.gardenSymbol); setVal("e_second", r.choice.secondSymbol || "");
   setVal("e_after", r.choice.afterSchool ? "כן" : "לא");
   $("#e_waitlist").checked = !!r.choice.waitlist;
@@ -512,6 +532,9 @@ async function saveEdit(){
   if(childId.length !== 9){
     err.textContent = "ת״ז הילד צריכה להיות 9 ספרות."; return;
   }
+  if(!isoFromDdMmYyyy(getVal("e_childBirth"))){
+    err.textContent = "נא למלא תאריך לידה תקין בפורמט DD/MM/YYYY."; return;
+  }
   if(!$("#e_garden").value){
     err.textContent = "לא נבחר גן."; return;
   }
@@ -532,7 +555,7 @@ async function saveEdit(){
   const registration = {
     child:{lastName:getVal("e_childLast"), firstName:getVal("e_childFirst"),
       idNumber:childId, gender:$("#e_childGender").value,
-      birthDate:getVal("e_childBirth")},
+      birthDate:isoFromDdMmYyyy(getVal("e_childBirth"))},
     choice:{age:$("#e_age").value, gardenSymbol:$("#e_garden").value,
       secondSymbol:$("#e_second").value,
       afterSchool:$("#e_after").value === "כן",
@@ -757,7 +780,7 @@ function exportCsv(){
   filtered().forEach(r => {
     const p = r.payment;
     const cells = [r.child.lastName, r.child.firstName, r.child.idNumber, r.child.gender,
-      r.child.birthDate, r.child.hebrewBirthDate, r.choice.gardenSymbol,
+      fmtDdMmYyyy(r.child.birthDate), r.child.hebrewBirthDate, r.choice.gardenSymbol,
       r.choice.secondSymbol || "", r.choice.waitlist ? "כן" : "",
       r.choice.afterSchool ? "כן" : "לא",
       r.mother.lastName, r.mother.firstName, r.mother.idNumber, r.mother.address, r.mother.city || "",
@@ -779,6 +802,7 @@ function exportCsv(){
   a.click();
   URL.revokeObjectURL(a.href);
 }
+$("#e_childBirth").addEventListener("input", e => formatDateInput(e.target));
 $("#filterGarden").innerHTML = `<option value="">כל הגנים</option>` +
   GARDENS.map(g => `<option value="${g.symbol}">${esc(g.name)} (${g.symbol})</option>`).join("");
 $("#e_garden").innerHTML =
