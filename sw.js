@@ -7,7 +7,7 @@
 // בבדיקה תקופתית ברקע (Periodic Background Sync, אנדרואיד עם
 // אפליקציה מותקנת), והוא שולח תזכורת על אירוע שהגיע זמנו —
 // בלי שההורה פתח את האפליקציה. רשימת האירועים זהה לזו שבדף.
-var CACHE = 'parents-shell-v24';
+var CACHE = 'parents-shell-v25';
 var REMIND_CACHE = 'parents-reminders-v1';
 var SHELL = [
   'index.html',
