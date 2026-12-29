@@ -1016,37 +1016,56 @@ function applySiteState(){
   // בלי "בודק": עד שהשרת מאשר שהרישום פתוח, הכפתורים אפורים
   // וכתוב עליהם מתי הרישום ייפתח. כשהאתר פתוח — צבעי המותג כרגיל.
   const open = siteOpen === true;
+  // אחרי יום הפתיחה לא כותבים "ייפתח" על תאריך שעבר: עד לאישור השרת
+  // הכפתור נשאר אפור עם "לרישום לגן", ומתעורר לבד כשהשרת עונה.
+  const openingPassed = new Date() >= new Date(2026, 11, 29);
+  const closedLabel = openingPassed ? "לרישום לגן" : "הרישום ייפתח ביום שלישי, 29/12/2026";
   const btn = $("#startBtn");
   btn.disabled = !open;
   btn.classList.toggle("is-closed", !open);
-  btn.textContent = !open ? "הרישום ייפתח ביום שלישי, 29/12/2026"
+  btn.textContent = !open ? closedLabel
     : (hasDraft() ? "להמשך הרישום" : "לרישום");
   const homeBtn = $("#homeRegisterBtn");
   if(homeBtn){
     homeBtn.disabled = !open;
     homeBtn.classList.toggle("is-closed", !open);
-    homeBtn.textContent = !open ? "הרישום ייפתח ביום שלישי, 29/12/2026"
+    homeBtn.textContent = !open ? closedLabel
       : (hasDraft() ? "להמשך הרישום" : "לרישום לגן");
   }
 }
 function hasDraft(){
   try{ return !!localStorage.getItem(DRAFT_KEY); }catch(e){ return false; }
 }
+let siteStateTimer = null;
 async function loadFullGardens(){
   // סגור כברירת מחדל: הטופס נפתח רק כשהשרת מאשר במפורש שהרישום פתוח.
-  // תקלת רשת או תשובה בלי siteOpen לא פותחות את הרישום.
+  // תקלת רשת או תשובה בלי siteOpen לא פותחות את הרישום — אבל מנסים
+  // שוב כמה פעמים, ובודקים שוב כל חצי דקה ובחזרה לאפליקציה, כדי
+  // שכפתור לא יישאר אפור בגלל כשל רגעי אחד (כמו שקרה ביום הפתיחה).
   if(!SCRIPT_URL){ siteOpen = false; applySiteState(); return; }
-  try{
-    const r = await fetch(SCRIPT_URL + "?action=gardens");
-    const d = await r.json();
-    if(d && d.ok){
-      fullGardens = new Set(d.full || []);
-      siteOpen = d.siteOpen === true;
-    }
-  }catch(e){}
+  let answered = false;
+  for(let attempt = 0; attempt < 3 && !answered; attempt++){
+    try{
+      const r = await fetch(SCRIPT_URL + "?action=gardens&_=" + Date.now(), {cache:"no-store"});
+      const d = await r.json();
+      if(d && d.ok){
+        fullGardens = new Set(d.full || []);
+        siteOpen = d.siteOpen === true;
+        answered = true;
+      }
+    }catch(e){}
+    if(!answered && attempt < 2) await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+  }
   if(siteOpen === null) siteOpen = false;
   applySiteState();
   fillGardenSelects();
+  if(siteOpen !== true && !siteStateTimer){
+    siteStateTimer = setInterval(() => { if(siteOpen !== true) loadFullGardens(); }, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if(!document.hidden && siteOpen !== true) loadFullGardens();
+    });
+    window.addEventListener("online", () => { if(siteOpen !== true) loadFullGardens(); });
+  }
 }
 
 // תשלום
@@ -1323,7 +1342,7 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   if(siteOpen !== true){
     const m = $("#msg"); m.className = "bad";
-    m.textContent = "הרישום טרם נפתח. הרישום ייפתח ביום שלישי, 29/12/2026.";
+    m.textContent = new Date() >= new Date(2026, 11, 29) ? "הרישום סגור כרגע. נסו שוב בעוד רגע." : "הרישום טרם נפתח. הרישום ייפתח ביום שלישי, 29/12/2026.";
     return;
   }
   const btn = $("#sendBtn");
@@ -1512,7 +1531,8 @@ function renderNextEvent(){
   const box = $("#nextEvent");
   if(!box) return;
   if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
-  const upcoming = PARENT_EVENTS.filter(ev => daysUntil(ev.date) >= 0);
+  const upcoming = PARENT_EVENTS.filter(ev =>
+    ev.id === "internal-open" ? daysUntil(ev.date) > 0 : daysUntil(ev.date) >= 0);
   if(!upcoming.length){
     box.classList.remove("remind");
     box.removeAttribute("role"); box.removeAttribute("aria-label");
