@@ -1037,35 +1037,74 @@ function hasDraft(){
   try{ return !!localStorage.getItem(DRAFT_KEY); }catch(e){ return false; }
 }
 let siteStateTimer = null;
-async function loadFullGardens(){
-  // סגור כברירת מחדל: הטופס נפתח רק כשהשרת מאשר במפורש שהרישום פתוח.
-  // תקלת רשת או תשובה בלי siteOpen לא פותחות את הרישום — אבל מנסים
-  // שוב כמה פעמים, ובודקים שוב כל חצי דקה ובחזרה לאפליקציה, כדי
-  // שכפתור לא יישאר אפור בגלל כשל רגעי אחד (כמו שקרה ביום הפתיחה).
+let siteStateLoading = false;
+let gardensLoading = false;
+async function fetchJsonTimeout(url, ms){
+  const ctl = ("AbortController" in window) ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), ms) : null;
+  try{
+    const r = await fetch(url, {cache:"no-store",
+      signal: ctl ? ctl.signal : undefined});
+    return await r.json();
+  } finally { if(timer) clearTimeout(timer); }
+}
+// בדיקת מצב קלה ומהירה לכפתור: השרת מחזיר רק את מתג הפתיחה.
+// (הבדיקה הישנה סרקה את כל תיקיות הנרשמים ב-Drive וארכה ~42
+// שניות, והכפתור נשאר אפור עד שהיא חזרה.)
+async function loadSiteState(){
+  if(siteStateLoading) return;
   if(!SCRIPT_URL){ siteOpen = false; applySiteState(); return; }
+  siteStateLoading = true;
   let answered = false;
   for(let attempt = 0; attempt < 3 && !answered; attempt++){
     try{
-      const r = await fetch(SCRIPT_URL + "?action=gardens&_=" + Date.now(), {cache:"no-store"});
-      const d = await r.json();
-      if(d && d.ok){
-        fullGardens = new Set(d.full || []);
+      const d = await fetchJsonTimeout(
+        SCRIPT_URL + "?action=state&_=" + Date.now(), 15000);
+      if(d && d.ok && typeof d.siteOpen === "boolean"){
         siteOpen = d.siteOpen === true;
         answered = true;
       }
     }catch(e){}
-    if(!answered && attempt < 2) await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+    if(!answered && attempt < 2)
+      await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+  }
+  siteStateLoading = false;
+  if(!answered && siteOpen === null){
+    // שרת ישן בלי בדיקת מצב קלה, או תקלה: נופלים לבדיקה המלאה ברקע
+    loadFullGardens();
+    return;
   }
   if(siteOpen === null) siteOpen = false;
   applySiteState();
-  fillGardenSelects();
+  loadFullGardens(); // גנים מלאים ברקע, לא חוסם את הכפתור
   if(siteOpen !== true && !siteStateTimer){
-    siteStateTimer = setInterval(() => { if(siteOpen !== true) loadFullGardens(); }, 30000);
+    siteStateTimer = setInterval(() => {
+      if(siteOpen !== true) loadSiteState();
+    }, 30000);
     document.addEventListener("visibilitychange", () => {
-      if(!document.hidden && siteOpen !== true) loadFullGardens();
+      if(!document.hidden && siteOpen !== true) loadSiteState();
     });
-    window.addEventListener("online", () => { if(siteOpen !== true) loadFullGardens(); });
+    window.addEventListener("online", () => {
+      if(siteOpen !== true) loadSiteState();
+    });
   }
+}
+async function loadFullGardens(){
+  // סגור כברירת מחדל: הטופס נפתח רק כשהשרת מאשר במפורש שהרישום פתוח.
+  // תקלת רשת או תשובה בלי siteOpen לא פותחות את הרישום.
+  if(!SCRIPT_URL || gardensLoading) return;
+  gardensLoading = true;
+  try{
+    const d = await fetchJsonTimeout(
+      SCRIPT_URL + "?action=gardens&_=" + Date.now(), 90000);
+    if(d && d.ok){
+      fullGardens = new Set(d.full || []);
+      if(typeof d.siteOpen === "boolean") siteOpen = d.siteOpen === true;
+      applySiteState();
+      fillGardenSelects();
+    }
+  }catch(e){}
+  gardensLoading = false;
 }
 
 // תשלום
@@ -2062,7 +2101,7 @@ loadDraft();
 updateComputedAge(); updateAliyah(); updateTaknon(); updateCityApprovals();
 renderSteps();
 applySiteState();
-loadFullGardens();
+loadSiteState();
 $("#startBtn").onclick = () => {
   if(siteOpen !== true) return;
   $("#homeView").classList.add("hidden");
