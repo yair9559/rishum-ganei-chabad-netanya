@@ -70,6 +70,7 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
 #sendNispachAllBtn:disabled{background:#c9c9c9;cursor:default}
 .b7{background:var(--green);color:#fff;padding:8px 12px;font-size:14px;white-space:nowrap}
 .b7:disabled{opacity:.5;cursor:wait}
+.b7-sent{background:#B9F26D;color:#14532d;border:2px solid #4C9A2A;font-weight:800;box-shadow:0 0 0 2px #E4FFB8,0 2px 8px rgba(76,154,42,.35)}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 #editCard{border:2px solid var(--purple)}
 </style>
@@ -363,7 +364,7 @@ function renderList(){
         <button class="b5" data-delete="${esc(r.child.idNumber)}">מחיקה</button>
         <button class="b4" data-nispach="${esc(r.child.idNumber)}" title="${r.nispachDownloadedAt ? "הורד ב-" + esc(fmtDdMmYyyy(r.nispachDownloadedAt)) + ". לחיצה תוריד שוב" : "הורדה ידנית"}">${r.nispachDownloadedAt ? "הורד נספח ד'" : "הורדת נספח ד׳"}</button>
         ${r.nispachDownloadedAt ? `<span class="badge">הורד ${esc(fmtDdMmYyyy(r.nispachDownloadedAt))}</span>` : ""}
-        <button class="b7" data-send-nispach="${esc(r.child.idNumber)}" title="${r.nispachSentAt ? "נשלח ב-" + esc(fmtDdMmYyyy(r.nispachSentAt)) + ". לחיצה תשאל אם לשלוח שוב" : "שליחה במייל מ-ganechabad@gmail.com"}">${r.nispachSentAt ? "נספח ד' נשלח במייל" : "שליחת נספח ד׳ במייל"}</button>
+        <button class="b7${r.nispachSentAt ? " b7-sent" : ""}" data-send-nispach="${esc(r.child.idNumber)}" title="${r.nispachSentAt ? "נשלח ב-" + esc(fmtDdMmYyyy(r.nispachSentAt)) + ". לחיצה תשאל אם לשלוח שוב" : "שליחה במייל מ-ganechabad@gmail.com"}">${r.nispachSentAt ? "נספח ד' נשלח במייל" : "שליחת נספח ד׳ במייל"}</button>
         ${r.nispachSentAt ? `<span class="badge">${esc(fmtDdMmYyyy(r.nispachSentAt))}</span>` : ""}
         ${r.transferredAt
           ? `<button class="b6" disabled title="הועבר לגיליון ב-${esc(fmtDdMmYyyy(r.transferredAt))}">הועבר ✓</button>`
