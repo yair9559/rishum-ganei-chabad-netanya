@@ -67,6 +67,9 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
 .b6{background:var(--purple);color:#fff;padding:8px 12px;font-size:14px;white-space:nowrap}
 .b6:disabled{background:#c9c9c9;color:#666;cursor:default}
 #transferAllBtn:disabled{background:#c9c9c9;cursor:default}
+#sendNispachAllBtn:disabled{background:#c9c9c9;cursor:default}
+.b7{background:var(--green);color:#fff;padding:8px 12px;font-size:14px;white-space:nowrap}
+.b7:disabled{opacity:.5;cursor:wait}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 #editCard{border:2px solid var(--purple)}
 </style>
@@ -114,6 +117,17 @@ textarea{width:100%;padding:11px;border:1.5px solid #cbb8dd;border-radius:10px;f
       <p>כמה טלפונים התקינו את אפליקציית ההורים:
         <strong id="appInstallsCount" style="font-size:28px;color:var(--purple)">—</strong></p>
       <p style="margin:0">הספירה מתחילה מהפרסום של המונה; כל טלפון נספר פעם אחת.</p>
+    </section>
+
+    <section class="card" id="nispachCard">
+      <h2>נספח ד׳ להורים</h2>
+      <p>שליחה אוטומטית במייל מ־ganechabad@gmail.com, עם נספח ד׳ מצורף,
+        לכל הרישומים החדשים שטרם נשלח להם. מי שכבר נשלח לו מסומן
+        במערכת ולא יקבל שוב בשליחה לכל החדשים. ההורדה הידנית ליד כל
+        נרשם נשארת כמו שהיא.</p>
+      <button class="b1" id="sendNispachAllBtn" type="button">
+        שליחת נספח ד׳ לכל החדשים</button>
+      <div id="nispachStatus" style="margin-top:10px;font-weight:bold"></div>
     </section>
 
     <section class="card" id="shareCard">
@@ -312,6 +326,7 @@ function gardenName(sym){
   return g ? g.name : sym;
 }
 function renderList(){
+  renderNispachAllBtn();
   const list = filtered();
   const notTransferred = rows.filter(r => !r.transferredAt).length;
   $("#status").textContent = `נמצאו ${list.length} נרשמים (מתוך ${rows.length}). ` +
@@ -346,13 +361,18 @@ function renderList(){
       <td><div class="row-actions">
         <button class="b4" data-edit="${esc(r.child.idNumber)}">עריכה</button>
         <button class="b5" data-delete="${esc(r.child.idNumber)}">מחיקה</button>
-        <button class="b4" data-nispach="${esc(r.child.idNumber)}">נספח ד׳</button>
+        <button class="b4" data-nispach="${esc(r.child.idNumber)}">הורדת נספח ד׳</button>
+        <button class="b7" data-send-nispach="${esc(r.child.idNumber)}">${r.nispachSentAt ? "נשלח נספח ד׳ ✓" : "שליחת נספח ד׳ במייל"}</button>
+        ${r.nispachSentAt ? `<span class="badge">נשלח ${esc(fmtDdMmYyyy(r.nispachSentAt))}</span>` : ""}
         ${r.transferredAt
           ? `<button class="b6" disabled title="הועבר לגיליון ב-${esc(fmtDdMmYyyy(r.transferredAt))}">הועבר ✓</button>`
           : `<button class="b6" data-transfer="${esc(r.child.idNumber)}">העברה לגיליון</button>`}
       </div></td></tr>`).join("");
   document.querySelectorAll("[data-nispach]").forEach(btn => {
     btn.onclick = () => makeNispach(btn);
+  });
+  document.querySelectorAll("[data-send-nispach]").forEach(btn => {
+    btn.onclick = () => sendNispachOne(btn);
   });
   document.querySelectorAll("[data-edit]").forEach(btn => {
     btn.onclick = () => openEdit(btn.dataset.edit);
@@ -411,6 +431,108 @@ async function makeNispach(btn){
   btn.disabled = false;
   btn.textContent = old;
 }
+
+// ===== שליחת נספח ד' במייל מהמזכירות =====
+// הלחצן לילד בודד שולח מיד אחרי אישור במסך. הלחצן העליון שולח
+// אחד־אחד לכל מי שטרם נשלח לו (אין nispachSentAt), מעדכן התקדמות,
+// ומדלג על מי שכבר מסומן כנשלח — גם השרת בודק זאת שוב לפני שליחה.
+let nispachSending = false;
+function nispachPending(){
+  return rows.filter(r => !r.nispachSentAt);
+}
+function renderNispachAllBtn(){
+  const btn = $("#sendNispachAllBtn");
+  if(!btn) return;
+  const pending = nispachPending().length;
+  btn.disabled = nispachSending || pending === 0;
+  btn.textContent = pending === 0
+    ? "נספח ד׳ נשלח לכל הנרשמים ✓"
+    : `שליחת נספח ד׳ לכל החדשים (${pending})`;
+}
+function parentEmails(r){
+  return [r.mother && r.mother.email, r.father && r.father.email]
+    .map(e => String(e || "").trim())
+    .filter((e, i, a) => e && a.findIndex(x =>
+      x.toLowerCase() === e.toLowerCase()) === i);
+}
+async function sendNispachOne(btn){
+  if(nispachSending) return;
+  const r = rows.find(x =>
+    String(x.child.idNumber) === String(btn.dataset.sendNispach));
+  if(!r) return;
+  const name = `${r.child.firstName} ${r.child.lastName}`;
+  const emails = parentEmails(r);
+  const question = r.nispachSentAt
+    ? `נספח ד׳ של ${name} כבר נשלח ב-${fmtDdMmYyyy(r.nispachSentAt)}.\n` +
+      `לשלוח שוב במייל מ-ganechabad@gmail.com אל:\n${emails.join("\n")}?`
+    : `לשלוח את נספח ד׳ של ${name} במייל מ-ganechabad@gmail.com אל:\n` +
+      `${emails.join("\n")}?`;
+  if(!confirm(question)) return;
+  nispachSending = true;
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = "שולח...";
+  renderNispachAllBtn();
+  try{
+    const d = await adminPost("sendNispachD",
+      {childId:String(r.child.idNumber), forceResend:!!r.nispachSentAt});
+    r.nispachSentAt = d.nispachSentAt;
+    r.nispachSentTo = d.nispachSentTo || emails;
+    renderList();
+    $("#status").textContent = d.already
+      ? `נספח ד׳ של ${name} כבר נשלח קודם, ולא נשלח שוב.`
+      : `נספח ד׳ של ${name} נשלח במייל אל ${(d.nispachSentTo || emails).join(", ")}.`;
+    if(d.markError)
+      $("#status").textContent +=
+        " שימו לב: המייל נשלח, אבל הסימון במערכת נכשל: " + d.markError;
+  }catch(err){
+    alert("שגיאה בשליחת נספח ד׳: " + err.message);
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+  nispachSending = false;
+  renderNispachAllBtn();
+}
+async function sendNispachAllNew(){
+  if(nispachSending) return;
+  const pending = nispachPending().slice();
+  if(!pending.length) return;
+  if(!confirm(
+    `לשלוח נספח ד׳ במייל מ-ganechabad@gmail.com ל-${pending.length} ` +
+    `רישומים חדשים שטרם נשלח להם?\n` +
+    `מי שכבר נשלח לו לא יקבל שוב.`)) return;
+  nispachSending = true;
+  renderNispachAllBtn();
+  const status = $("#nispachStatus");
+  let sent = 0;
+  const failed = [];
+  for(let i = 0; i < pending.length; i++){
+    const r = pending[i];
+    const name = `${r.child.firstName} ${r.child.lastName}`;
+    status.textContent =
+      `שולח נספח ד׳: ${i + 1} מתוך ${pending.length} — ${name}...`;
+    try{
+      const d = await adminPost("sendNispachD",
+        {childId:String(r.child.idNumber), forceResend:false});
+      r.nispachSentAt = d.nispachSentAt;
+      r.nispachSentTo = d.nispachSentTo || parentEmails(r);
+      sent++;
+      if(d.markError)
+        failed.push(`${name} (נשלח, אך הסימון נכשל: ${d.markError})`);
+    }catch(err){
+      failed.push(`${name}: ${err.message}`);
+      if(String(err.message || "").includes("מכסת המיילים")) break;
+    }
+  }
+  nispachSending = false;
+  renderList();
+  const remaining = nispachPending().length;
+  status.textContent =
+    `שליחת נספח ד׳ הסתיימה: נשלח ל-${sent} נרשמים.` +
+    (remaining ? ` נשארו ${remaining} שטרם נשלח להם.` : "") +
+    (failed.length ? ` לא נשלח: ${failed.join(" | ")}` : "");
+}
+$("#sendNispachAllBtn").onclick = () => sendNispachAllNew();
 
 // ===== העברה לגיליון "נרשמים תשפח" =====
 async function transferOne(btn){
