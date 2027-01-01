@@ -361,9 +361,10 @@ function renderList(){
       <td><div class="row-actions">
         <button class="b4" data-edit="${esc(r.child.idNumber)}">עריכה</button>
         <button class="b5" data-delete="${esc(r.child.idNumber)}">מחיקה</button>
-        <button class="b4" data-nispach="${esc(r.child.idNumber)}">הורדת נספח ד׳</button>
-        <button class="b7" data-send-nispach="${esc(r.child.idNumber)}">${r.nispachSentAt ? "נשלח נספח ד׳ ✓" : "שליחת נספח ד׳ במייל"}</button>
-        ${r.nispachSentAt ? `<span class="badge">נשלח ${esc(fmtDdMmYyyy(r.nispachSentAt))}</span>` : ""}
+        <button class="b4" data-nispach="${esc(r.child.idNumber)}" title="${r.nispachDownloadedAt ? "הורד ב-" + esc(fmtDdMmYyyy(r.nispachDownloadedAt)) + ". לחיצה תוריד שוב" : "הורדה ידנית"}">${r.nispachDownloadedAt ? "הורד נספח ד'" : "הורדת נספח ד׳"}</button>
+        ${r.nispachDownloadedAt ? `<span class="badge">הורד ${esc(fmtDdMmYyyy(r.nispachDownloadedAt))}</span>` : ""}
+        <button class="b7" data-send-nispach="${esc(r.child.idNumber)}" title="${r.nispachSentAt ? "נשלח ב-" + esc(fmtDdMmYyyy(r.nispachSentAt)) + ". לחיצה תשאל אם לשלוח שוב" : "שליחה במייל מ-ganechabad@gmail.com"}">${r.nispachSentAt ? "נספח ד' נשלח במייל" : "שליחת נספח ד׳ במייל"}</button>
+        ${r.nispachSentAt ? `<span class="badge">${esc(fmtDdMmYyyy(r.nispachSentAt))}</span>` : ""}
         ${r.transferredAt
           ? `<button class="b6" disabled title="הועבר לגיליון ב-${esc(fmtDdMmYyyy(r.transferredAt))}">הועבר ✓</button>`
           : `<button class="b6" data-transfer="${esc(r.child.idNumber)}">העברה לגיליון</button>`}
@@ -423,8 +424,13 @@ async function makeNispach(btn){
     a.download = d.filename;
     a.click();
     URL.revokeObjectURL(a.href);
+    const r = rows.find(x =>
+      String(x.child.idNumber) === String(btn.dataset.nispach));
+    if(r && d.nispachDownloadedAt) r.nispachDownloadedAt = d.nispachDownloadedAt;
+    renderList();
     $("#status").textContent =
-      "נספח ד׳ הופק והורד, עם החותמת והחתימה.";
+      "נספח ד׳ הופק והורד, עם החותמת והחתימה." +
+      (d.markError ? " שימו לב: סימון ההורדה במערכת נכשל: " + d.markError : "");
   }catch(err){
     alert("שגיאה בהפקת נספח ד׳: " + err.message);
   }
@@ -432,7 +438,7 @@ async function makeNispach(btn){
   btn.textContent = old;
 }
 
-// ===== שליחת נספח ד' במייל מהמזכירות =====
+// ===== שליחת נספח ד' במייל מ-ganechabad@gmail.com =====
 // הלחצן לילד בודד שולח מיד אחרי אישור במסך. הלחצן העליון שולח
 // אחד־אחד לכל מי שטרם נשלח לו (אין nispachSentAt), מעדכן התקדמות,
 // ומדלג על מי שכבר מסומן כנשלח — גם השרת בודק זאת שוב לפני שליחה.
